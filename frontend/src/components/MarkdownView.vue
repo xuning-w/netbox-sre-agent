@@ -85,11 +85,10 @@ const renderedHtml = computed(() => {
 .md-body :deep(code) {
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;
-  padding: 1.5px 6px;
-  border-radius: 6px;
-  background: rgba(37, 99, 235, 0.08);
-  color: #1d4ed8;
-  border: 1px solid rgba(37, 99, 235, 0.14);
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(15, 23, 42, 0.055);
+  color: #1e3a8a;
 }
 
 .md-body :deep(pre) {

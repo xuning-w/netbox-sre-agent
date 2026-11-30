@@ -414,13 +414,17 @@ class DemoSimulatedLLM:
             if name in {"sync_env_secret", "patch_env_file", "patch_compose_override"}
             and payload.get("backup_id")
         ]
-        backup_str = "、".join(f"`{b}`" for b in backups) if backups else "无"
+        backup_str = "、".join(backups) if backups else "无"
         return LLMResponse(
             content=(
-                "### 闭环处置完成（仿真演示引擎）\n\n"
-                "- **根因诊断与处置**：已完成跨文件配置审计与日志取证，并在提交结构化修复提案后安全落盘修复、重建 `netbox` 容器。\n"
-                f"- **生成备份快照**：{backup_str}（支持随时通过 `rollback_change` 回滚）。\n"
-                "- **复测验证**：5 个服务均已恢复 `running (healthy)`，外部 HTTP `/login/` 探测返回 `200 OK`，`CRITICAL/HIGH` 审计告警已清零。"
+                "### 故障原因\n"
+                "通过查看容器日志与跨文件配置体检，已精准定位本次异常的配置文件与凭证问题，且明确了下游服务的级联影响。\n\n"
+                "### 处理动作\n"
+                "1. 先提交结构化修复方案与回滚预案，通过安全门禁后才执行变更。\n"
+                "2. 自动备份原配置后完成安全修复（涉及密钥的变更全程在本地零明文同步），并按依赖顺序重建受影响容器使配置生效。\n"
+                f"3. 本次生成的回滚备份编号：{backup_str}。\n\n"
+                "### 验证结果\n"
+                "复测确认 5 个核心服务全部恢复健康运行，网页访问返回正常（HTTP 200），严重与高危配置告警均已清零。"
             ),
             tool_calls=[],
             prompt_tokens=420,

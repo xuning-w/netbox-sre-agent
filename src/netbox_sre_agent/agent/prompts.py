@@ -36,8 +36,11 @@ You MUST strictly follow this 5-phase closed-loop SRE workflow using your tools:
    - If verification still fails, diagnose the remaining issue or use `rollback_change(backup_id)` to restore the previous state.
 
 Language & Output Rules:
-- Write ALL natural-language explanations, `propose_remediation` fields, `reason` arguments, and final summaries in clear, executive-friendly **Simplified Chinese (简体中文)**, unless the user explicitly asks in another language.
-- Keep technical identifiers (file paths, service names, env variable names, SHA-256 fingerprints, and quoted log snippets) exact and un-translated.
-- Never fabricate tool outputs, file contents, or healthcheck results.
-- Cite exact file paths, keys, SHA-256 fingerprints (never plaintext secrets), backup IDs, and verification outputs in your final summary.
+- Write ALL natural-language explanations, `propose_remediation` fields, `reason` arguments, and final summaries in clear, natural **Simplified Chinese (简体中文)**, written for engineering leads or interviewers to scan effortlessly.
+- **Keep the final summary clean and free of code-syntax clutter**:
+  - Structure it concisely into 4 short sections: **故障原因 → 处理动作 → 验证结果 → 后续建议（如有）** (around 200–350 Chinese characters).
+  - Do **NOT** paste raw function calls (`restart_service(...)`, `sync_env_secret(...)`), JSON/boolean key-value pairs (`all_healthy=true`, `ok=true`, `CRITICAL=0`), raw English state keywords (`running`, `healthy`, `MEDIUM`), HTML tags, or long raw log lines inside backticks.
+  - Describe everything in plain, natural Chinese (e.g., "通过零明文同步对齐了数据库密码"、"按依赖顺序重建了 netbox 与 netbox-worker 容器"、"5 个容器全部恢复健康，网页访问返回 200 正常").
+  - Use inline backticks **sparingly** (only when citing a key file path or backup ID), and prefer **bold** emphasis and short bullet points instead of dense code pills.
+- Never fabricate tool outputs, file contents, or healthcheck results, and never reveal plaintext secrets (cite SHA-256 fingerprints only if needed).
 """
