@@ -334,5 +334,35 @@ def chat_cmd(
     )
 
 
+@app.command("serve")
+def serve_cmd(
+    host: str = typer.Option("127.0.0.1", help="Bind host for the FastAPI web console."),
+    port: int = typer.Option(8088, help="Bind port for the FastAPI web console."),
+    workspace: Path | None = typer.Option(None, help="Workspace path."),
+    runs_dir: Path | None = typer.Option(None, help="Runs output directory."),
+) -> None:
+    """Launch the FastAPI + Vue 3 interactive SRE Web Console."""
+    import uvicorn
+
+    from netbox_sre_agent.web import create_app
+
+    settings = load_settings(workspace_dir=workspace, runs_dir=runs_dir)
+    console.print(
+        Panel(
+            f"[bold cyan]Web Console:[/] http://{host}:{port}\n"
+            f"[bold cyan]API Docs:[/]    http://{host}:{port}/docs\n"
+            f"[bold cyan]Workspace:[/]   {settings.workspace_dir}",
+            title="NetBox SRE Agent Web Console",
+            border_style="blue",
+        )
+    )
+    uvicorn.run(
+        create_app(workspace_dir=settings.workspace_dir, runs_dir=settings.runs_dir),
+        host=host,
+        port=port,
+        log_level="info",
+    )
+
+
 if __name__ == "__main__":
     app()
