@@ -9,7 +9,7 @@
 
 ---
 
-## 1. 一分钟看懂：这个项目是干什么的？
+## 1. 这个项目是干什么的？
 
 平时用 Docker Compose 跑 NetBox（一共 5 个服务：`netbox`、`netbox-worker`、`postgres`、`redis`、`redis-cache`），最头疼的就是配置分散在好几个 `.env` 和 `docker-compose*.yml` 文件里。一旦出故障，SRE 工程师的标准排查动作通常是：
 
