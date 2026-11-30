@@ -1,18 +1,18 @@
 :root {
-  --bg-void: #05060a;
-  --bg-surface: rgba(13, 17, 28, 0.72);
-  --bg-surface-elevated: rgba(20, 26, 44, 0.82);
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-glow: rgba(96, 165, 250, 0.35);
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
+  --bg-void: #f5f9ff;
+  --bg-surface: rgba(255, 255, 255, 0.86);
+  --bg-surface-elevated: #ffffff;
+  --border-subtle: rgba(37, 99, 235, 0.13);
+  --border-glow: rgba(37, 99, 235, 0.42);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
   --text-muted: #64748b;
-  --accent-blue: #4285f4;
-  --accent-indigo: #6366f1;
-  --accent-cyan: #38bdf8;
-  --accent-emerald: #34d399;
-  --accent-amber: #fbbf24;
-  --accent-rose: #fb7185;
+  --accent-blue: #1a73e8;
+  --accent-indigo: #2563eb;
+  --accent-cyan: #0284c7;
+  --accent-emerald: #059669;
+  --accent-amber: #d97706;
+  --accent-rose: #e11d48;
   --ease-antigravity: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -40,29 +40,30 @@ pre,
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Ambient multi-color radial nebula inspired by antigravity.google */
+/* Luminous blue-and-white radial washes inspired by antigravity.google */
 .nebula-backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 65% 45% at 18% 8%, rgba(66, 133, 244, 0.16), transparent 65%),
-    radial-gradient(ellipse 55% 45% at 84% 16%, rgba(99, 102, 241, 0.14), transparent 62%),
-    radial-gradient(ellipse 50% 45% at 50% 95%, rgba(56, 189, 248, 0.1), transparent 70%);
+    radial-gradient(ellipse 68% 48% at 15% 6%, rgba(59, 130, 246, 0.16), transparent 66%),
+    radial-gradient(ellipse 56% 46% at 86% 12%, rgba(14, 165, 233, 0.14), transparent 64%),
+    radial-gradient(ellipse 60% 48% at 50% 96%, rgba(99, 102, 241, 0.1), transparent 70%);
 }
 
-/* Weightless glassmorphic card */
+/* Weightless frosted white glassmorphic card */
 .glass-card {
   position: relative;
   background: var(--bg-surface);
-  backdrop-filter: blur(22px) saturate(135%);
-  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
   border: 1px solid var(--border-subtle);
   border-radius: 20px;
   box-shadow:
-    0 20px 50px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    0 14px 36px rgba(15, 23, 42, 0.06),
+    0 2px 8px rgba(37, 99, 235, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
   transition:
     transform 0.45s var(--ease-antigravity),
     border-color 0.35s ease,
@@ -70,19 +71,19 @@ pre,
 }
 
 .glass-card:hover {
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: rgba(37, 99, 235, 0.24);
 }
 
 .glass-card-interactive:hover {
   transform: translateY(-2px);
   border-color: var(--border-glow);
   box-shadow:
-    0 24px 60px rgba(37, 99, 235, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    0 18px 42px rgba(37, 99, 235, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
 }
 
 .gradient-text {
-  background: linear-gradient(125deg, #ffffff 10%, #a5c4ff 55%, #7dd3fc 95%);
+  background: linear-gradient(125deg, #0f172a 8%, #1d4ed8 55%, #0284c7 95%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -98,17 +99,18 @@ pre,
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.01em;
-  border: 1px solid var(--border-subtle);
-  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(37, 99, 235, 0.16);
+  background: #ffffff;
   color: var(--text-primary);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
   cursor: pointer;
   transition: all 0.3s var(--ease-antigravity);
 }
 
 .pill-btn:hover:not(:disabled) {
   transform: translateY(-1px);
-  background: rgba(255, 255, 255, 0.09);
-  border-color: rgba(255, 255, 255, 0.18);
+  background: #eff6ff;
+  border-color: rgba(37, 99, 235, 0.35);
 }
 
 .pill-btn:disabled {
@@ -117,26 +119,38 @@ pre,
 }
 
 .pill-btn-primary {
-  background: linear-gradient(135deg, #4285f4, #6366f1);
-  border-color: rgba(147, 197, 253, 0.4);
-  box-shadow: 0 8px 28px rgba(66, 133, 244, 0.35);
+  background: linear-gradient(135deg, #1a73e8, #2563eb);
+  border-color: rgba(29, 78, 216, 0.5);
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.28);
 }
 
 .pill-btn-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #5694f8, #7477f5);
-  box-shadow: 0 12px 34px rgba(66, 133, 244, 0.5);
+  background: linear-gradient(135deg, #1d4ed8, #1e40af);
+  border-color: #1d4ed8;
+  box-shadow: 0 12px 30px rgba(37, 99, 235, 0.38);
 }
 
 .pill-btn-danger {
-  background: rgba(251, 113, 133, 0.14);
-  border-color: rgba(251, 113, 133, 0.35);
-  color: #fda4af;
+  background: #fff1f2;
+  border-color: rgba(225, 29, 72, 0.28);
+  color: #be123c;
+}
+
+.pill-btn-danger:hover:not(:disabled) {
+  background: #ffe4e6;
+  border-color: rgba(225, 29, 72, 0.45);
 }
 
 .pill-btn-success {
-  background: rgba(52, 211, 153, 0.15);
-  border-color: rgba(52, 211, 153, 0.4);
-  color: #6ee7b7;
+  background: #ecfdf5;
+  border-color: rgba(5, 150, 105, 0.3);
+  color: #047857;
+}
+
+.pill-btn-success:hover:not(:disabled) {
+  background: #d1fae5;
+  border-color: rgba(5, 150, 105, 0.5);
 }
 
 @keyframes floatSlow {
@@ -179,7 +193,7 @@ pre,
 
 .status-dot.healthy {
   background: var(--accent-emerald);
-  box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
+  box-shadow: 0 0 8px rgba(5, 150, 105, 0.55);
 }
 
 .status-dot.healthy::after {
@@ -193,7 +207,7 @@ pre,
 
 .status-dot.unhealthy {
   background: var(--accent-rose);
-  box-shadow: 0 0 12px rgba(251, 113, 133, 0.9);
+  box-shadow: 0 0 10px rgba(225, 29, 72, 0.65);
 }
 
 .status-dot.unhealthy::after {
@@ -205,7 +219,7 @@ pre,
   animation: pulseRing 1.4s ease-out infinite;
 }
 
-/* Custom sleek scrollbar */
+/* Soft cool scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -216,10 +230,10 @@ pre,
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(37, 99, 235, 0.18);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(37, 99, 235, 0.35);
 }

@@ -51,7 +51,6 @@ const stageIndex = computed(() => {
           <div class="phase-title">{{ st.label }}</div>
           <div class="phase-desc">{{ st.desc }}</div>
         </div>
-        <div v-if="idx < STAGES.length - 1" class="phase-connector" />
       </div>
     </div>
   </div>
@@ -73,27 +72,27 @@ const stageIndex = computed(() => {
   display: flex;
   align-items: center;
   gap: 11px;
-  padding: 8px 10px;
+  padding: 9px 11px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid transparent;
+  background: #f8fbff;
+  border: 1px solid rgba(37, 99, 235, 0.08);
   transition: all 0.4s var(--ease-antigravity);
 }
 
 .phase-item.active {
-  background: rgba(66, 133, 244, 0.14);
-  border-color: rgba(96, 165, 250, 0.4);
-  box-shadow: 0 0 24px rgba(66, 133, 244, 0.22);
+  background: #eff6ff;
+  border-color: rgba(37, 99, 235, 0.42);
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.14);
 }
 
 .phase-item.done {
-  background: rgba(52, 211, 153, 0.08);
-  border-color: rgba(52, 211, 153, 0.25);
+  background: #ecfdf5;
+  border-color: rgba(5, 150, 105, 0.28);
 }
 
 .phase-item.failed {
-  background: rgba(251, 113, 133, 0.12);
-  border-color: rgba(251, 113, 133, 0.35);
+  background: #fff1f2;
+  border-color: rgba(225, 29, 72, 0.35);
 }
 
 .phase-badge {
@@ -104,24 +103,24 @@ const stageIndex = computed(() => {
   place-items: center;
   font-size: 12px;
   font-weight: 700;
-  background: rgba(255, 255, 255, 0.06);
+  background: #e2e8f0;
   color: var(--text-secondary);
   flex-shrink: 0;
 }
 
 .phase-item.active .phase-badge {
-  background: linear-gradient(135deg, #4285f4, #6366f1);
-  color: #fff;
+  background: linear-gradient(135deg, #1a73e8, #2563eb);
+  color: #ffffff;
 }
 
 .phase-item.done .phase-badge {
-  background: rgba(52, 211, 153, 0.22);
-  color: var(--accent-emerald);
+  background: #d1fae5;
+  color: #047857;
 }
 
 .phase-item.failed .phase-badge {
-  background: rgba(251, 113, 133, 0.25);
-  color: var(--accent-rose);
+  background: #ffe4e6;
+  color: #be123c;
 }
 
 .phase-title {

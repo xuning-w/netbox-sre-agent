@@ -36,7 +36,7 @@ const emit = defineEmits<{
   position: fixed;
   inset: 0;
   z-index: 75;
-  background: rgba(3, 5, 10, 0.78);
+  background: rgba(15, 23, 42, 0.36);
   backdrop-filter: blur(8px);
   display: grid;
   place-items: center;
@@ -46,6 +46,7 @@ const emit = defineEmits<{
 .pm-modal {
   width: min(840px, 96vw);
   padding: 22px;
+  background: #ffffff;
 }
 
 .pm-head {
@@ -54,6 +55,7 @@ const emit = defineEmits<{
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 14px;
+  color: var(--text-primary);
 }
 
 .pm-title {
@@ -68,13 +70,13 @@ const emit = defineEmits<{
   margin: 0;
   padding: 16px;
   border-radius: 14px;
-  background: rgba(0, 0, 0, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #f1f5fb;
+  border: 1px solid rgba(37, 99, 235, 0.14);
   max-height: 70vh;
   overflow: auto;
   font-size: 12px;
   line-height: 1.6;
-  color: #e2e8f0;
+  color: #0f172a;
   white-space: pre-wrap;
 }
 </style>

@@ -50,7 +50,7 @@ const emit = defineEmits<{
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: rgba(3, 5, 10, 0.78);
+  background: rgba(15, 23, 42, 0.38);
   backdrop-filter: blur(10px);
   display: grid;
   place-items: center;
@@ -60,8 +60,9 @@ const emit = defineEmits<{
 .hitl-modal {
   width: min(560px, 95vw);
   padding: 24px;
-  border-color: rgba(251, 191, 36, 0.45);
-  box-shadow: 0 24px 70px rgba(251, 191, 36, 0.16);
+  background: #ffffff;
+  border-color: rgba(217, 119, 6, 0.45);
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.18);
 }
 
 .hitl-head {
@@ -77,15 +78,16 @@ const emit = defineEmits<{
   gap: 8px;
   font-size: 15px;
   font-weight: 700;
-  color: #fde68a;
+  color: #b45309;
 }
 
 .risk-tag {
   font-size: 11px;
+  font-weight: 700;
   padding: 3px 9px;
   border-radius: 999px;
-  background: rgba(251, 113, 133, 0.18);
-  color: #fda4af;
+  background: #ffe4e6;
+  color: #be123c;
 }
 
 .hitl-desc {
@@ -97,15 +99,15 @@ const emit = defineEmits<{
 .tool-box {
   padding: 14px;
   border-radius: 14px;
-  background: rgba(0, 0, 0, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #f1f5fb;
+  border: 1px solid rgba(37, 99, 235, 0.15);
   margin-bottom: 18px;
 }
 
 .tool-title {
   font-size: 13px;
   font-weight: 700;
-  color: var(--accent-cyan);
+  color: #1d4ed8;
   margin-bottom: 8px;
 }
 
@@ -113,7 +115,7 @@ const emit = defineEmits<{
   margin: 0;
   font-size: 12px;
   line-height: 1.5;
-  color: #e2e8f0;
+  color: #0f172a;
   white-space: pre-wrap;
   max-height: 240px;
   overflow: auto;

@@ -160,7 +160,7 @@ watch(
   align-items: center;
   gap: 6px;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--accent-emerald);
 }
@@ -175,8 +175,8 @@ h2 {
   display: inline-flex;
   padding: 3px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #eef4ff;
+  border: 1px solid rgba(37, 99, 235, 0.14);
 }
 
 .tabs button {
@@ -191,17 +191,19 @@ h2 {
 }
 
 .tabs button.active {
-  background: rgba(66, 133, 244, 0.25);
-  color: #fff;
+  background: #1a73e8;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(26, 115, 232, 0.25);
 }
 
 .all-clean {
   padding: 20px;
   border-radius: 14px;
-  background: rgba(52, 211, 153, 0.07);
-  border: 1px solid rgba(52, 211, 153, 0.25);
-  color: #a7f3d0;
+  background: #ecfdf5;
+  border: 1px solid rgba(5, 150, 105, 0.28);
+  color: #047857;
   font-size: 13px;
+  font-weight: 500;
   text-align: center;
 }
 
@@ -216,8 +218,8 @@ h2 {
 .finding-card {
   padding: 12px 14px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: #f8fbff;
+  border: 1px solid rgba(37, 99, 235, 0.12);
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -238,34 +240,35 @@ h2 {
 }
 
 .sev.critical {
-  background: rgba(251, 113, 133, 0.2);
-  color: #fda4af;
+  background: #ffe4e6;
+  color: #be123c;
 }
 
 .sev.high {
-  background: rgba(251, 191, 36, 0.2);
-  color: #fde68a;
+  background: #fef3c7;
+  color: #b45309;
 }
 
 .sev.medium {
-  background: rgba(56, 189, 248, 0.2);
-  color: #bae6fd;
+  background: #e0f2fe;
+  color: #0369a1;
 }
 
 .sev.low {
-  background: rgba(148, 163, 184, 0.2);
-  color: #cbd5e1;
+  background: #e2e8f0;
+  color: #475569;
 }
 
 .fid {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-primary);
 }
 
 .ffile {
   font-size: 11px;
-  color: var(--accent-cyan);
+  font-weight: 600;
+  color: #1d4ed8;
 }
 
 .fsum {
@@ -290,18 +293,19 @@ h2 {
   align-items: center;
   gap: 5px;
   font-size: 11px;
+  font-weight: 500;
   padding: 5px 10px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(37, 99, 235, 0.14);
+  background: #f8fbff;
   color: var(--text-secondary);
   cursor: pointer;
 }
 
 .fpill.active {
-  border-color: rgba(56, 189, 248, 0.5);
-  color: #fff;
-  background: rgba(56, 189, 248, 0.14);
+  border-color: #1a73e8;
+  color: #ffffff;
+  background: #1a73e8;
 }
 
 .redact-note {
@@ -309,7 +313,8 @@ h2 {
   align-items: center;
   gap: 6px;
   font-size: 11.5px;
-  color: #6ee7b7;
+  font-weight: 600;
+  color: #047857;
   margin-bottom: 8px;
 }
 
@@ -317,12 +322,12 @@ h2 {
   margin: 0;
   padding: 14px;
   border-radius: 14px;
-  background: rgba(0, 0, 0, 0.52);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #f1f5fb;
+  border: 1px solid rgba(37, 99, 235, 0.14);
   max-height: 320px;
   overflow: auto;
   font-size: 11.5px;
   line-height: 1.55;
-  color: #cbd5e1;
+  color: #0f172a;
 }
 </style>

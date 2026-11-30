@@ -180,7 +180,7 @@ const emit = defineEmits<{
   align-items: center;
   gap: 6px;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--accent-blue);
 }
@@ -202,8 +202,8 @@ h2 {
   text-align: left;
   padding: 14px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: #f8fbff;
+  border: 1px solid rgba(37, 99, 235, 0.12);
   color: inherit;
   cursor: pointer;
   display: flex;
@@ -214,14 +214,15 @@ h2 {
 
 .scenario-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(96, 165, 250, 0.35);
-  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(37, 99, 235, 0.35);
+  background: #ffffff;
+  box-shadow: 0 10px 26px rgba(37, 99, 235, 0.08);
 }
 
 .scenario-card.active {
-  border-color: rgba(96, 165, 250, 0.65);
-  background: rgba(66, 133, 244, 0.12);
-  box-shadow: 0 0 28px rgba(66, 133, 244, 0.18);
+  border-color: #1a73e8;
+  background: #eff6ff;
+  box-shadow: 0 8px 24px rgba(26, 115, 232, 0.14);
 }
 
 .sc-top {
@@ -233,8 +234,8 @@ h2 {
 
 .sc-name {
   font-size: 12px;
-  font-weight: 600;
-  color: var(--accent-cyan);
+  font-weight: 700;
+  color: #1d4ed8;
 }
 
 .sev-badge {
@@ -245,18 +246,18 @@ h2 {
 }
 
 .sev-badge.critical {
-  background: rgba(251, 113, 133, 0.18);
-  color: #fda4af;
+  background: #ffe4e6;
+  color: #be123c;
 }
 
 .sev-badge.high {
-  background: rgba(251, 191, 36, 0.18);
-  color: #fde68a;
+  background: #fef3c7;
+  color: #b45309;
 }
 
 .sev-badge.medium {
-  background: rgba(56, 189, 248, 0.18);
-  color: #bae6fd;
+  background: #e0f2fe;
+  color: #0369a1;
 }
 
 .sc-title {
@@ -281,15 +282,16 @@ h2 {
   align-items: center;
   gap: 5px;
   font-size: 11px;
-  color: #fcd34d;
+  font-weight: 600;
+  color: #b45309;
   padding: 3px 9px;
   border-radius: 999px;
-  background: rgba(251, 191, 36, 0.1);
-  border: 1px solid rgba(251, 191, 36, 0.25);
+  background: #fef3c7;
+  border: 1px solid rgba(217, 119, 6, 0.25);
 }
 
 .inject-chip:hover {
-  background: rgba(251, 191, 36, 0.2);
+  background: #fde68a;
 }
 
 .controls-row {
@@ -318,8 +320,8 @@ h2 {
   display: inline-flex;
   padding: 3px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #eef4ff;
+  border: 1px solid rgba(37, 99, 235, 0.14);
 }
 
 .seg button {
@@ -340,8 +342,9 @@ h2 {
 }
 
 .seg button.on {
-  background: rgba(99, 102, 241, 0.28);
-  color: #fff;
+  background: #1a73e8;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(26, 115, 232, 0.28);
 }
 
 .goal-row {
@@ -355,15 +358,20 @@ h2 {
   min-width: 240px;
   padding: 11px 16px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #ffffff;
+  border: 1px solid rgba(37, 99, 235, 0.2);
   color: var(--text-primary);
   font-size: 13px;
   outline: none;
 }
 
+.goal-input::placeholder {
+  color: #94a3b8;
+}
+
 .goal-input:focus {
-  border-color: rgba(96, 165, 250, 0.55);
+  border-color: #1a73e8;
+  box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.14);
 }
 
 .launch-btn {

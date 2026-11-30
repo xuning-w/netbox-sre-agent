@@ -96,7 +96,7 @@ flowchart LR
 
 除了命令行工具，项目还内置了一套 **FastAPI + Vue 3** 交互式 Web 控制台：
 
-- **视觉与交互**：参考 Antigravity 极简暗夜玻璃拟态风格，内置 60fps 粒子物理背景、动态 5 阶段进度条（`发现异常 → 排查找根因 → 写修复方案 → 安全处置 → 复测确认`）。
+- **视觉与交互**：参考 Antigravity 蓝白通透玻璃拟态风格，内置 60fps 粒子物理背景、动态 5 阶段进度条（`发现异常 → 排查找根因 → 写修复方案 → 安全处置 → 复测确认`）。
 - **实时 SSE 推流**：后端通过 Server-Sent Events（`/api/runs/{session_id}/stream`）实时推送容器拓扑变化与 AI 每一步 Tool Calling 的参数和脱敏返回值。
 - **浏览器内人工审批（HITL）**：开启人工审批模式后，AI 每次改文件或重启容器前都会在页面弹出确认框，点击「批准」或「拒绝」直接控制后端线程继续或拦截。
 - **零泄密文件与审计视图**：可直接在页面查看 5 个服务的实时日志、`audit_netbox_config` 体检项、自动打码后的 `.env` 文件和自动生成的 `postmortem.md` 复盘报告。
@@ -138,10 +138,20 @@ uv run netbox-sre-agent serve --port 8088
 
 ### 第 1 步：装依赖 & 配一个大模型 Key
 
+**方式 A：使用 `uv`（推荐）**
 ```bash
 git clone https://github.com/xuning-w/netbox-sre-agent.git
 cd netbox-sre-agent
 uv sync --all-extras
+```
+
+**方式 B：使用 `conda` 或服务器原生 Python + `requirements.txt`**
+```bash
+git clone https://github.com/xuning-w/netbox-sre-agent.git
+cd netbox-sre-agent
+conda create -n netbox-sre python=3.12 -y && conda activate netbox-sre
+pip install -r requirements.txt
+pip install -e . --no-deps
 ```
 
 项目会自动按顺序检测环境变量或 `.env` 文件里的 `DEEPSEEK_API_KEY` → `DASHSCOPE_API_KEY`（通义千问）→ `OPENAI_API_KEY`，配置任意一个即可：

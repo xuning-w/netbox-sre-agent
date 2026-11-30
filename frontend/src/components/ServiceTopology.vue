@@ -137,9 +137,9 @@ async function openLogs(serviceName: string) {
   align-items: center;
   gap: 6px;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.08em;
-  color: var(--accent-cyan);
+  color: var(--accent-blue);
 }
 
 h2 {
@@ -166,25 +166,25 @@ h2 {
 }
 
 .http-ok {
-  background: rgba(52, 211, 153, 0.1);
-  border-color: rgba(52, 211, 153, 0.35);
-  color: #6ee7b7;
+  background: #ecfdf5;
+  border-color: rgba(5, 150, 105, 0.32);
+  color: #047857;
 }
 
 .http-fail {
-  background: rgba(251, 113, 133, 0.12);
-  border-color: rgba(251, 113, 133, 0.38);
-  color: #fda4af;
+  background: #fff1f2;
+  border-color: rgba(225, 29, 72, 0.35);
+  color: #be123c;
 }
 
 .probe-error {
   margin-bottom: 14px;
   padding: 10px 14px;
   border-radius: 12px;
-  background: rgba(251, 113, 133, 0.08);
-  border: 1px solid rgba(251, 113, 133, 0.25);
+  background: #fff1f2;
+  border: 1px solid rgba(225, 29, 72, 0.25);
   font-size: 12px;
-  color: #fecdd3;
+  color: #9f1239;
 }
 
 .svc-grid {
@@ -196,16 +196,16 @@ h2 {
 .svc-card {
   padding: 15px 16px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: #f8fbff;
+  border: 1px solid rgba(37, 99, 235, 0.12);
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
 .svc-down {
-  border-color: rgba(251, 113, 133, 0.32);
-  background: rgba(251, 113, 133, 0.04);
+  border-color: rgba(225, 29, 72, 0.35);
+  background: #fff5f6;
 }
 
 .svc-top {
@@ -224,14 +224,20 @@ h2 {
 .svc-name {
   font-weight: 700;
   font-size: 14px;
+  color: var(--text-primary);
 }
 
 .state-chip {
   font-size: 11px;
   padding: 3px 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--text-secondary);
+  background: #e8f0fe;
+  color: #1e40af;
+}
+
+.svc-down .state-chip {
+  background: #ffe4e6;
+  color: #be123c;
 }
 
 .svc-image {
@@ -256,7 +262,7 @@ h2 {
   gap: 8px;
   margin-top: auto;
   padding-top: 6px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid rgba(15, 23, 42, 0.06);
 }
 
 .tags {
@@ -269,24 +275,27 @@ h2 {
   font-size: 10px;
   padding: 2px 7px;
   border-radius: 6px;
-  background: rgba(99, 102, 241, 0.14);
-  color: #c7d2fe;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid rgba(37, 99, 235, 0.14);
 }
 
 .log-btn {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text-primary);
+  border: 1px solid rgba(37, 99, 235, 0.2);
+  background: #ffffff;
+  color: #1d4ed8;
   font-size: 11px;
+  font-weight: 600;
   padding: 4px 9px;
   border-radius: 999px;
   cursor: pointer;
 }
 
 .log-btn:hover {
+  background: #eff6ff;
   border-color: var(--border-glow);
 }
 
@@ -294,7 +303,7 @@ h2 {
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(3, 5, 10, 0.72);
+  background: rgba(15, 23, 42, 0.35);
   backdrop-filter: blur(8px);
   display: grid;
   place-items: center;
@@ -304,6 +313,7 @@ h2 {
 .log-modal {
   width: min(760px, 96vw);
   padding: 20px;
+  background: #ffffff;
 }
 
 .log-modal-header {
@@ -311,6 +321,7 @@ h2 {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 12px;
+  color: var(--text-primary);
 }
 
 .log-pre {
@@ -319,11 +330,11 @@ h2 {
   overflow: auto;
   padding: 14px;
   border-radius: 12px;
-  background: rgba(0, 0, 0, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #f1f5fb;
+  border: 1px solid rgba(37, 99, 235, 0.14);
   font-size: 12px;
   line-height: 1.55;
-  color: #cbd5e1;
+  color: #0f172a;
   white-space: pre-wrap;
 }
 

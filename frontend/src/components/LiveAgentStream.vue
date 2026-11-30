@@ -121,9 +121,9 @@ function prettyPayload(raw: unknown): string {
   align-items: center;
   gap: 6px;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.08em;
-  color: var(--accent-indigo);
+  color: var(--accent-blue);
 }
 
 h2 {
@@ -143,14 +143,16 @@ h2 {
   font-size: 11.5px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--text-secondary);
+  background: #eff6ff;
+  border: 1px solid rgba(37, 99, 235, 0.14);
+  color: #1e40af;
 }
 
 .empty-state {
   padding: 28px 18px;
   border-radius: 16px;
-  border: 1px dashed rgba(255, 255, 255, 0.12);
+  border: 1px dashed rgba(37, 99, 235, 0.24);
+  background: #f8fbff;
   color: var(--text-secondary);
   font-size: 13px;
   text-align: center;
@@ -159,9 +161,9 @@ h2 {
 .err-banner {
   padding: 12px;
   border-radius: 12px;
-  background: rgba(251, 113, 133, 0.14);
-  border: 1px solid rgba(251, 113, 133, 0.35);
-  color: #fecdd3;
+  background: #fff1f2;
+  border: 1px solid rgba(225, 29, 72, 0.3);
+  color: #9f1239;
   font-size: 12px;
 }
 
@@ -177,8 +179,8 @@ h2 {
 .tl-item {
   padding: 11px 14px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: #f8fbff;
+  border: 1px solid rgba(37, 99, 235, 0.1);
 }
 
 .tl-item.res-ok {
@@ -205,15 +207,16 @@ h2 {
 .risk-pill,
 .outcome-pill {
   font-size: 10.5px;
+  font-weight: 600;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--text-secondary);
+  background: #e2e8f0;
+  color: #334155;
 }
 
 .phase-pill {
-  background: rgba(99, 102, 241, 0.2);
-  color: #c7d2fe;
+  background: #dbeafe;
+  color: #1d4ed8;
 }
 
 .tool-name {
@@ -221,37 +224,39 @@ h2 {
   align-items: center;
   gap: 5px;
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-primary);
 }
 
 .res-ok .outcome-pill {
-  background: rgba(52, 211, 153, 0.16);
-  color: #6ee7b7;
+  background: #d1fae5;
+  color: #047857;
 }
 
 .res-err .outcome-pill {
-  background: rgba(251, 113, 133, 0.18);
-  color: #fda4af;
+  background: #ffe4e6;
+  color: #be123c;
 }
 
 .payload {
   margin-top: 7px;
   font-size: 11.5px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .payload summary {
   cursor: pointer;
   user-select: none;
+  font-weight: 500;
 }
 
 .payload pre {
   margin: 8px 0 0;
   padding: 10px;
   border-radius: 10px;
-  background: rgba(0, 0, 0, 0.45);
-  color: #cbd5e1;
+  background: #f1f5fb;
+  border: 1px solid rgba(37, 99, 235, 0.12);
+  color: #1e293b;
   font-size: 11px;
   max-height: 220px;
   overflow: auto;
@@ -261,8 +266,8 @@ h2 {
 .summary-box {
   padding: 16px;
   border-radius: 16px;
-  background: rgba(52, 211, 153, 0.06);
-  border: 1px solid rgba(52, 211, 153, 0.25);
+  background: #ecfdf5;
+  border: 1px solid rgba(5, 150, 105, 0.28);
 }
 
 .summary-head {
@@ -270,6 +275,7 @@ h2 {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 10px;
+  color: #064e3b;
 }
 
 .outcome-badge {
@@ -280,13 +286,13 @@ h2 {
 }
 
 .outcome-badge.ok {
-  background: rgba(52, 211, 153, 0.2);
-  color: #6ee7b7;
+  background: #d1fae5;
+  color: #047857;
 }
 
 .outcome-badge.fail {
-  background: rgba(251, 113, 133, 0.2);
-  color: #fda4af;
+  background: #ffe4e6;
+  color: #be123c;
 }
 
 .summary-text {
@@ -294,7 +300,7 @@ h2 {
   font-family: inherit;
   font-size: 13px;
   line-height: 1.6;
-  color: var(--text-primary);
+  color: #0f172a;
   white-space: pre-wrap;
 }
 </style>

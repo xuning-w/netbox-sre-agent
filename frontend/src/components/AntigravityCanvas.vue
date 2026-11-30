@@ -15,10 +15,10 @@ const canvasRef = ref<HTMLCanvasElement | null>(null);
 let rafId = 0;
 
 const PALETTE = [
-  "66, 133, 244", // Google Blue
-  "99, 102, 241", // Indigo
-  "56, 189, 248", // Cyan
-  "168, 85, 247", // Violet
+  "26, 115, 232", // Google Blue
+  "37, 99, 235", // Vivid Blue
+  "14, 165, 233", // Sky Blue
+  "99, 102, 241", // Soft Indigo
 ];
 
 onMounted(() => {
@@ -37,9 +37,9 @@ onMounted(() => {
     y: Math.random() * height,
     vx: (Math.random() - 0.5) * 0.35,
     vy: (Math.random() - 0.5) * 0.35,
-    r: 1.2 + Math.random() * 2.1,
+    r: 1.4 + Math.random() * 2.2,
     color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
-    alpha: 0.25 + Math.random() * 0.45,
+    alpha: 0.25 + Math.random() * 0.42,
   }));
 
   const onResize = () => {
@@ -66,7 +66,6 @@ onMounted(() => {
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
 
-      // Subtle weightless cursor repulsion
       if (mouse.active) {
         const dx = p.x - mouse.x;
         const dy = p.y - mouse.y;
@@ -78,7 +77,6 @@ onMounted(() => {
         }
       }
 
-      // Gentle damping back to orbital drift
       p.vx *= 0.985;
       p.vy *= 0.985;
       if (Math.abs(p.vx) < 0.08) p.vx += (Math.random() - 0.5) * 0.04;
@@ -97,17 +95,16 @@ onMounted(() => {
       ctx.fillStyle = `rgba(${p.color}, ${p.alpha})`;
       ctx.fill();
 
-      // Soft tether lines between nearby particles
       for (let j = i + 1; j < particles.length; j++) {
         const q = particles[j];
         const dist = Math.hypot(p.x - q.x, p.y - q.y);
         if (dist < 125) {
-          const lineAlpha = (1 - dist / 125) * 0.12;
+          const lineAlpha = (1 - dist / 125) * 0.16;
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
           ctx.lineTo(q.x, q.y);
-          ctx.strokeStyle = `rgba(148, 163, 184, ${lineAlpha})`;
-          ctx.lineWidth = 0.7;
+          ctx.strokeStyle = `rgba(37, 99, 235, ${lineAlpha})`;
+          ctx.lineWidth = 0.75;
           ctx.stroke();
         }
       }

@@ -335,9 +335,9 @@ onMounted(refreshAll);
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
-  background: rgba(66, 133, 244, 0.14);
-  border: 1px solid rgba(96, 165, 250, 0.35);
-  color: #bfdbfe;
+  background: #eff6ff;
+  border: 1px solid rgba(37, 99, 235, 0.25);
+  color: #1d4ed8;
   margin-bottom: 12px;
 }
 
@@ -345,8 +345,9 @@ onMounted(refreshAll);
   font-size: 10px;
   padding: 2px 7px;
   border-radius: 999px;
-  background: rgba(52, 211, 153, 0.2);
-  color: #6ee7b7;
+  background: #ecfdf5;
+  border: 1px solid rgba(5, 150, 105, 0.28);
+  color: #047857;
 }
 
 h1 {
