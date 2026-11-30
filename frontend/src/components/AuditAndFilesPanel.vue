@@ -2,6 +2,7 @@
 import { onMounted, ref, watch } from "vue";
 import { FileCode2, Lock, ShieldCheck } from "lucide-vue-next";
 import { api, type AuditFinding, type BackupEntry } from "../api/client";
+import { severityLabel } from "../utils/labels";
 
 const props = defineProps<{
   findings: AuditFinding[];
@@ -56,7 +57,7 @@ watch(
       <div>
         <div class="eyebrow">
           <ShieldCheck :size="14" />
-          <span>ZERO-LEAK AUDIT & CONFIG INSPECTOR</span>
+          <span>零泄密配置体检与文件视图</span>
         </div>
         <h2>配置体检与脱敏文件视图</h2>
       </div>
@@ -65,7 +66,7 @@ watch(
           :class="{ active: activeTab === 'audit' }"
           @click="activeTab = 'audit'"
         >
-          审计项 ({{ findings.length }})
+          体检告警 ({{ findings.length }})
         </button>
         <button
           :class="{ active: activeTab === 'files' }"
@@ -85,12 +86,12 @@ watch(
     <!-- Tab 1: Audit Findings -->
     <div v-if="activeTab === 'audit'" class="tab-body">
       <div v-if="!findings.length" class="all-clean">
-        全部检查项通过，无任何配置隐患（0 findings）。
+        全部检查项通过，未发现任何配置隐患。
       </div>
       <div v-else class="findings-list">
         <div v-for="f in findings" :key="f.id" class="finding-card">
           <div class="finding-head">
-            <span class="sev" :class="f.severity.toLowerCase()">{{ f.severity }}</span>
+            <span class="sev" :class="f.severity.toLowerCase()">{{ severityLabel(f.severity) }}</span>
             <span class="fid mono">{{ f.id }}</span>
             <span class="ffile mono">{{ f.file }}</span>
           </div>

@@ -100,7 +100,7 @@ class SandboxRuntime(RuntimeAdapter):
                 ports=pg.get("ports", []),
                 restart_count=pg.get("restart_count", 0),
                 depends_on=pg.get("depends_on", []),
-                message="accepting connections on port 5432",
+                message="正在 5432 端口正常接收数据库连接",
             )
             logs["postgres"] = [
                 "PostgreSQL init process complete; ready for start up.",
@@ -115,7 +115,7 @@ class SandboxRuntime(RuntimeAdapter):
                 ports=pg.get("ports", []),
                 restart_count=pg.get("restart_count", 0) + 1,
                 depends_on=pg.get("depends_on", []),
-                message="POSTGRES_PASSWORD/POSTGRES_USER/POSTGRES_DB missing",
+                message="缺少 POSTGRES_PASSWORD / POSTGRES_USER / POSTGRES_DB",
             )
             logs["postgres"] = [
                 "Error: Database is uninitialized and superuser password is not specified."
@@ -133,7 +133,7 @@ class SandboxRuntime(RuntimeAdapter):
                 ports=rd.get("ports", []),
                 restart_count=rd.get("restart_count", 0),
                 depends_on=rd.get("depends_on", []),
-                message="Ready to accept connections tcp (Valkey)",
+                message="Valkey 任务队列就绪，正常接收连接",
             )
             logs["redis"] = ["* Ready to accept connections tcp"]
         else:
@@ -145,7 +145,7 @@ class SandboxRuntime(RuntimeAdapter):
                 ports=rd.get("ports", []),
                 restart_count=rd.get("restart_count", 0) + 1,
                 depends_on=rd.get("depends_on", []),
-                message="REDIS_PASSWORD is empty",
+                message="REDIS_PASSWORD 为空",
             )
             logs["redis"] = ["FATAL: REDIS_PASSWORD is empty; valkey-server cannot start"]
 
@@ -161,7 +161,7 @@ class SandboxRuntime(RuntimeAdapter):
                 ports=rc.get("ports", []),
                 restart_count=rc.get("restart_count", 0),
                 depends_on=rc.get("depends_on", []),
-                message="Ready to accept connections tcp (Valkey cache)",
+                message="Valkey 缓存服务就绪，正常接收连接",
             )
             logs["redis-cache"] = ["* Ready to accept connections tcp"]
         else:
@@ -259,7 +259,7 @@ class SandboxRuntime(RuntimeAdapter):
                 ports=nb.get("ports", []),
                 restart_count=nb.get("restart_count", 0),
                 depends_on=nb.get("depends_on", []),
-                message=f"Granian WSGI serving on container port {granian_port}",
+                message=f"Granian Web 服务在容器 {granian_port} 端口正常运行",
             )
         else:
             statuses["netbox"] = ServiceStatus(
@@ -270,7 +270,7 @@ class SandboxRuntime(RuntimeAdapter):
                 ports=nb.get("ports", []),
                 restart_count=nb.get("restart_count", 0) + 1,
                 depends_on=nb.get("depends_on", []),
-                message="; ".join(nb_errors),
+                message="；".join(nb_errors),
             )
         logs["netbox"] = nb_logs
 
@@ -286,7 +286,7 @@ class SandboxRuntime(RuntimeAdapter):
                 ports=wk.get("ports", []),
                 restart_count=wk.get("restart_count", 0),
                 depends_on=wk.get("depends_on", []),
-                message="Waiting for dependency 'netbox' to become healthy",
+                message="等待依赖服务 netbox 恢复健康",
             )
             logs["netbox-worker"] = [
                 "dependency failed to start: container netbox is unhealthy (condition: service_healthy)"
@@ -300,7 +300,7 @@ class SandboxRuntime(RuntimeAdapter):
                 ports=wk.get("ports", []),
                 restart_count=wk.get("restart_count", 0) + 1,
                 depends_on=wk.get("depends_on", []),
-                message="RQ worker Redis authentication failed (WRONGPASS)",
+                message="RQ 后台任务连接 Redis 认证失败 (WRONGPASS)",
             )
             logs["netbox-worker"] = [
                 "🧬 loaded config '/etc/netbox/config/configuration.py'",
@@ -316,7 +316,7 @@ class SandboxRuntime(RuntimeAdapter):
                 ports=wk.get("ports", []),
                 restart_count=wk.get("restart_count", 0),
                 depends_on=wk.get("depends_on", []),
-                message="rqworker listening on high, default, low",
+                message="rqworker 正常监听 high, default, low 任务队列",
             )
             logs["netbox-worker"] = [
                 "🧬 loaded config '/etc/netbox/config/configuration.py'",
@@ -400,7 +400,7 @@ class SandboxRuntime(RuntimeAdapter):
                 ok=False,
                 status_code=None,
                 latency_ms=4.2,
-                error=f"Connection refused: netbox container is {nb_status.state if nb_status else 'missing'} ({nb_status.message if nb_status else ''})",
+                error=f"连接被拒绝：netbox 容器处于 {nb_status.state if nb_status else 'missing'} 状态（{nb_status.message if nb_status else ''}）",
             )
 
         matched_target: int | None = None
@@ -416,7 +416,7 @@ class SandboxRuntime(RuntimeAdapter):
                 ok=False,
                 status_code=None,
                 latency_ms=2.1,
-                error=f"No published host port {requested_port} found on netbox service (configured ports={ports})",
+                error=f"netbox 服务未映射宿主机 {requested_port} 端口（当前配置：{ports}）",
             )
 
         if matched_target != granian_port:
@@ -426,8 +426,8 @@ class SandboxRuntime(RuntimeAdapter):
                 status_code=None,
                 latency_ms=3.4,
                 error=(
-                    f"Connection reset by peer: host port {requested_port} forwards to container port "
-                    f"{matched_target}, but Granian is listening on container port {granian_port}!"
+                    f"连接被重置：宿主机 {requested_port} 端口转发到了容器 {matched_target} 端口，"
+                    f"但 Granian 实际监听在容器 {granian_port} 端口！"
                 ),
             )
 

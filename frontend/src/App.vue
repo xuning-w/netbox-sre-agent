@@ -231,10 +231,10 @@ onMounted(refreshAll);
       <div class="hero-left">
         <div class="brand-pill animate-float">
           <Sparkles :size="13" />
-          <span>Autonomous Tool-Calling SRE Agent</span>
-          <span v-if="health?.demo_mode" class="demo-tag mono">ONLINE DEMO</span>
+          <span>AI 自主运维闭环助手</span>
+          <span v-if="health?.demo_mode" class="demo-tag">在线演示</span>
         </div>
-        <h1 class="gradient-text">NetBox Docker SRE Console</h1>
+        <h1 class="gradient-text">NetBox 智能运维控制台</h1>
         <p class="subtitle">
           面向 <code class="mono">netbox-community/netbox-docker</code> 的闭环 AI 运维控制台：自动发现异常、脱敏查日志、先提方案再动手、支持人工审批与一键回滚。
         </p>
@@ -242,11 +242,11 @@ onMounted(refreshAll);
 
       <div class="hero-pills">
         <div class="info-pill glass-card">
-          <span class="label">LLM Engine</span>
+          <span class="label">当前推理引擎</span>
           <strong class="mono">
             {{
               engine === "simulated"
-                ? "simulated / demo-sre-engine"
+                ? "零成本仿真演示引擎"
                 : health?.detected_llm
                   ? `${health.detected_llm.provider} / ${health.detected_llm.model}`
                   : "未配置 Key"
@@ -254,9 +254,9 @@ onMounted(refreshAll);
           </strong>
         </div>
         <div class="info-pill glass-card">
-          <span class="label">Stack Health</span>
+          <span class="label">集群健康度</span>
           <strong :style="{ color: stack?.all_healthy ? 'var(--accent-emerald)' : 'var(--accent-rose)' }">
-            {{ stack ? (stack.all_healthy ? "5 / 5 HEALTHY" : "DEGRADED") : "..." }}
+            {{ stack ? (stack.all_healthy ? "5 / 5 全部健康" : "存在异常服务") : "检测中..." }}
           </strong>
         </div>
       </div>

@@ -26,65 +26,58 @@ class ScenarioSpec:
 SCENARIOS: dict[str, ScenarioSpec] = {
     "db-auth-drift": ScenarioSpec(
         name="db-auth-drift",
-        title="PostgreSQL Credential Drift (netbox & netbox-worker down)",
+        title="数据库密码漂移（Web 与后台任务全挂）",
         severity="CRITICAL",
         description=(
-            "PostgreSQL password in `env/postgres.env` was rotated without updating `DB_PASSWORD` "
-            "in `env/netbox.env`, causing `netbox` DB auth failure and blocking `netbox-worker`."
+            "运维轮转了 env/postgres.env 中的数据库密码，但忘了同步更新 env/netbox.env 里的 DB_PASSWORD，"
+            "导致 netbox 连接数据库认证失败不停重启，netbox-worker 也因依赖卡住。"
         ),
         default_goal=(
-            "Alert: NetBox web UI at http://localhost:8000/login/ is unreachable and containers are "
-            "restarting/unhealthy. Investigate the netbox-docker stack, identify the root cause, "
-            "propose a safe remediation plan, apply the fix, restart affected services in dependency "
-            "order, and verify full stack recovery."
+            "告警：NetBox 页面 http://localhost:8000/login/ 无法访问，多个容器处于重启或异常状态。"
+            "请排查 netbox-docker 栈定位根因，先提交修复方案，安全同步密钥并按依赖顺序重建受影响容器，"
+            "最后验证全栈恢复且请用简洁清晰的简体中文汇报结果。"
         ),
     ),
     "redis-email-misconfig": ScenarioSpec(
         name="redis-email-misconfig",
-        title="Multi-Fault: Email SSL/TLS Conflict + RQ Redis Auth + DB_CONN_MAX_AGE Warning",
+        title="多故障叠加（邮件 SSL/TLS 冲突 + Redis 密码漂移）",
         severity="CRITICAL",
         description=(
-            "A bad config rollout enabled both `EMAIL_USE_SSL=true` and `EMAIL_USE_TLS=true`, "
-            "drifted `REDIS_PASSWORD` in `env/netbox.env` from `env/redis.env`, and set `DB_CONN_MAX_AGE=300` "
-            "while `DB_POOL` is active."
+            "一次错误变更同时开启了互斥的 EMAIL_USE_SSL=true 和 EMAIL_USE_TLS=true，还导致 "
+            "env/netbox.env 的 REDIS_PASSWORD 与 env/redis.env 不一致，并设了冲突的 DB_CONN_MAX_AGE=300。"
         ),
         default_goal=(
-            "Alert: After a recent configuration change, NetBox and netbox-worker are crash-looping "
-            "and /login/ is unreachable. Diagnose all configuration faults across the stack, propose "
-            "a remediation plan, fix every issue cleanly, restart affected services, and verify "
-            "all 5 services are healthy and serving HTTP 200."
+            "告警：最近一次配置发布后 NetBox 与 netbox-worker 持续崩溃重启，/login/ 不可达。"
+            "请排查并找出全部配置隐患（不要漏掉隐藏的多重故障），提交完整修复方案后一次性修干净，"
+            "重建服务并验证 5 个容器全部健康且网页返回 HTTP 200，请使用简体中文汇报。"
         ),
     ),
     "port-mapping-mismatch": ScenarioSpec(
         name="port-mapping-mismatch",
-        title="Container Port Mapping Mismatch (8000:8000 vs Granian 8080)",
+        title="端口映射错配（容器全绿但网页打不开）",
         severity="HIGH",
         description=(
-            "`docker-compose.override.yml` maps host port 8000 to container port 8000, while "
-            "`docker/launch-netbox.sh` starts Granian on container port 8080, causing external HTTP "
-            "probes to fail even though internal container healthchecks pass."
+            "docker-compose.override.yml 把宿主机 8000 错映射到了容器 8000 端口，但 docker/launch-netbox.sh "
+            "实际在容器 8080 端口启动 Granian，导致容器内健康检查通过而外部用户连接重置。"
         ),
         default_goal=(
-            "Alert: Users report http://localhost:8000/login/ fails to connect even though containers "
-            "appear healthy. Investigate why external traffic fails, inspect compose & launch configs, "
-            "propose a remediation plan, fix the port mapping, recreate the service, and verify HTTP 200."
+            "告警：容器状态看似全部健康，但用户访问 http://localhost:8000/login/ 一直失败。"
+            "请交叉排查编排配置与启动脚本定位根因，提交修复方案后修正端口映射并重建容器，"
+            "验证外部网页恢复 HTTP 200，请使用简体中文汇报。"
         ),
     ),
     "prod-hardening-audit": ScenarioSpec(
         name="prod-hardening-audit",
-        title="Proactive SRE Production Readiness & Security Hardening",
+        title="主动运维体检与生产安全加固",
         severity="MEDIUM",
         description=(
-            "Stack is running with upstream defaults (`CORS_ORIGIN_ALLOW_ALL=True`, `METRICS_ENABLED=false`, "
-            "no restart policy or memory limits). Perform a proactive SRE audit and harden observability "
-            "and reliability settings."
+            "当前服务虽能正常访问，但仍沿用默认宽松配置（允许全域名跨域 CORS、未开启 Prometheus 监控指标、"
+            "缺少自动重启策略与容器内存上限），适合做一次生产上线前体检与安全加固。"
         ),
         default_goal=(
-            "Perform a proactive SRE production-readiness audit of the netbox-docker stack. Identify "
-            "observability and reliability gaps (metrics, CORS, restart policy, memory limits), propose "
-            "safe hardening improvements, apply non-breaking hardening (`METRICS_ENABLED=true`, "
-            "`CORS_ORIGIN_ALLOW_ALL=False`, `restart: unless-stopped`, `mem_limit: 1g` on netbox), "
-            "recreate netbox, and verify the stack remains healthy."
+            "请对当前 netbox-docker 栈执行主动式生产就绪度体检，识别可观测性与可靠性缺口，"
+            "提交安全加固提案后开启 METRICS_ENABLED=true、收紧 CORS_ORIGIN_ALLOW_ALL=False、"
+            "补充 netbox 的 restart: unless-stopped 与 mem_limit: 1g，重建容器并验证服务仍健康。"
         ),
     ),
 }

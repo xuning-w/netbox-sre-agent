@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Cpu, Flame, Play, RotateCcw, Shield, Sparkles, Square } from "lucide-vue-next";
 import type { ScenarioInfo } from "../api/client";
+import { severityLabel } from "../utils/labels";
 
 defineProps<{
   scenarios: ScenarioInfo[];
@@ -33,7 +34,7 @@ const emit = defineEmits<{
       <div>
         <div class="eyebrow">
           <Sparkles :size="14" />
-          <span>SCENARIO & MISSION CONTROL</span>
+          <span>故障演练与任务调度</span>
         </div>
         <h2>故障演练与 AI 调度台</h2>
       </div>
@@ -55,7 +56,7 @@ const emit = defineEmits<{
       >
         <div class="sc-top">
           <span class="sc-name mono">{{ sc.name }}</span>
-          <span class="sev-badge" :class="sc.severity.toLowerCase()">{{ sc.severity }}</span>
+          <span class="sev-badge" :class="sc.severity.toLowerCase()">{{ severityLabel(sc.severity) }}</span>
         </div>
         <div class="sc-title">{{ sc.title }}</div>
         <div class="sc-desc">{{ sc.description }}</div>
@@ -94,14 +95,14 @@ const emit = defineEmits<{
       </div>
 
       <div class="control-group">
-        <label>运行环境 <span v-if="demoMode" class="mono">(Demo 锁定沙盒)</span></label>
+        <label>运行环境 <span v-if="demoMode" class="mono">(在线演示锁定沙盒)</span></label>
         <div class="seg">
           <button
             type="button"
             :class="{ on: runtime === 'sandbox' }"
             @click="emit('update:runtime', 'sandbox')"
           >
-            Sandbox 沙盒
+            安全沙盒
           </button>
           <button
             type="button"
@@ -109,7 +110,7 @@ const emit = defineEmits<{
             :class="{ on: runtime === 'docker' }"
             @click="emit('update:runtime', 'docker')"
           >
-            Docker 真实容器
+            本机 Docker
           </button>
         </div>
       </div>
@@ -122,7 +123,7 @@ const emit = defineEmits<{
             :class="{ on: safetyMode === 'hitl' }"
             @click="emit('update:safetyMode', 'hitl')"
           >
-            人工审批 (HITL)
+            人工审批
           </button>
           <button
             type="button"
@@ -136,7 +137,7 @@ const emit = defineEmits<{
             :class="{ on: safetyMode === 'dry-run' }"
             @click="emit('update:safetyMode', 'dry-run')"
           >
-            Dry-Run 只读
+            只读演练
           </button>
         </div>
       </div>

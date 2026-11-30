@@ -19,14 +19,14 @@ const emit = defineEmits<{
       <div class="pm-head">
         <div class="pm-title">
           <FileText :size="16" />
-          <span>事故复盘报告 (Postmortem) · <code class="mono">{{ runId }}</code></span>
+          <span>事故复盘报告 · <code class="mono">{{ runId }}</code></span>
         </div>
         <button class="pill-btn" @click="emit('close')">
           <X :size="14" />
           <span>关闭</span>
         </button>
       </div>
-      <pre class="pm-body mono">{{ loading ? "Loading postmortem..." : markdown }}</pre>
+      <pre class="pm-body mono">{{ loading ? "正在加载复盘报告..." : markdown }}</pre>
     </div>
   </div>
 </template>

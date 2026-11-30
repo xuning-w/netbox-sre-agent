@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import { Cpu, FileText, Wrench } from "lucide-vue-next";
 import type { RunResultPayload, TraceEvent } from "../api/client";
+import { phaseLabel, riskLabel, toolLabel } from "../utils/labels";
 
 const props = defineProps<{
   events: TraceEvent[];
@@ -36,13 +37,13 @@ function prettyPayload(raw: unknown): string {
       <div>
         <div class="eyebrow">
           <Cpu :size="14" />
-          <span>LIVE TOOL CALLING STREAM</span>
+          <span>实时工具调用轨迹</span>
         </div>
         <h2>AI 思考与工具调用实时轨迹</h2>
       </div>
       <div v-if="result" class="result-meta">
-        <span class="meta-pill mono">
-          {{ result.steps }} steps · {{ result.tool_calls_count }} calls · {{ result.total_tokens }} tokens
+        <span class="meta-pill">
+          {{ result.steps }} 步推理 · {{ result.tool_calls_count }} 次工具调用 · {{ result.total_tokens }} Tokens
         </span>
         <button class="pill-btn pill-btn-success" @click="emit('openPostmortem', result.run_id)">
           <FileText :size="14" />
@@ -65,15 +66,15 @@ function prettyPayload(raw: unknown): string {
         :class="ev.event_type === 'tool_result' ? (ev.data.ok ? 'res-ok' : 'res-err') : 'call'"
       >
         <div class="tl-head">
-          <span class="step-pill mono">Step {{ ev.step }}</span>
-          <span class="phase-pill mono">{{ ev.phase }}</span>
-          <span class="tool-name mono">
+          <span class="step-pill">第 {{ ev.step }} 步</span>
+          <span class="phase-pill">{{ phaseLabel(ev.phase) }}</span>
+          <span class="tool-name">
             <Wrench :size="12" />
-            {{ ev.data.tool }}
+            {{ toolLabel(String(ev.data.tool || "")) }}
           </span>
-          <span v-if="ev.data.risk" class="risk-pill mono">{{ ev.data.risk }}</span>
+          <span v-if="ev.data.risk" class="risk-pill">{{ riskLabel(String(ev.data.risk)) }}</span>
           <span v-if="ev.event_type === 'tool_result'" class="outcome-pill">
-            {{ ev.data.ok ? "OK" : ev.data.blocked ? "BLOCKED" : "ERROR" }}
+            {{ ev.data.ok ? "成功" : ev.data.blocked ? "已拦截" : "失败" }}
           </span>
         </div>
 
@@ -92,7 +93,7 @@ function prettyPayload(raw: unknown): string {
       <div class="summary-head">
         <strong>最终处置总结</strong>
         <span class="outcome-badge" :class="result.success ? 'ok' : 'fail'">
-          {{ result.success ? "RESOLVED · 全栈恢复" : result.final_phase }}
+          {{ result.success ? "已恢复 · 全栈健康" : phaseLabel(result.final_phase) }}
         </span>
       </div>
       <pre class="summary-text">{{ result.final_summary }}</pre>

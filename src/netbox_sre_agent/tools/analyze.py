@@ -44,14 +44,14 @@ def run_config_audit(project_dir: Path) -> list[AuditFinding]:
                 category="database-auth",
                 file="env/netbox.env",
                 key="DB_PASSWORD",
-                summary="DB_PASSWORD in env/netbox.env does not match POSTGRES_PASSWORD in env/postgres.env",
+                summary="env/netbox.env 中的 DB_PASSWORD 与 env/postgres.env 中的 POSTGRES_PASSWORD 不一致",
                 evidence=(
                     f"env/postgres.env:POSTGRES_PASSWORD ({secret_fingerprint(pg_pw)}) != "
                     f"env/netbox.env:DB_PASSWORD ({secret_fingerprint(nb_db_pw)})"
                 ),
                 recommendation=(
-                    "Use `sync_env_secret` to sync env/postgres.env:POSTGRES_PASSWORD -> "
-                    "env/netbox.env:DB_PASSWORD without exposing plaintext secrets, then recreate `netbox`."
+                    "使用 `sync_env_secret` 将 env/postgres.env:POSTGRES_PASSWORD 零明文同步到 "
+                    "env/netbox.env:DB_PASSWORD，然后重建 `netbox` 容器。"
                 ),
             )
         )
@@ -65,9 +65,9 @@ def run_config_audit(project_dir: Path) -> list[AuditFinding]:
                     category="database-config",
                     file="env/netbox.env",
                     key=nb_key,
-                    summary=f"{nb_key} in env/netbox.env differs from {pg_key} in env/postgres.env",
+                    summary=f"env/netbox.env 中的 {nb_key} 与 env/postgres.env 中的 {pg_key} 不一致",
                     evidence=f"{pg_key}='{postgres_env.get(pg_key)}' vs {nb_key}='{netbox_env.get(nb_key)}'",
-                    recommendation=f"Align {nb_key} in env/netbox.env with {pg_key} in env/postgres.env.",
+                    recommendation=f"将 env/netbox.env 中的 {nb_key} 对齐为 env/postgres.env 的 {pg_key}。",
                 )
             )
 
@@ -82,14 +82,14 @@ def run_config_audit(project_dir: Path) -> list[AuditFinding]:
                 category="redis-auth",
                 file="env/netbox.env",
                 key="REDIS_PASSWORD",
-                summary="REDIS_PASSWORD in env/netbox.env does not match env/redis.env",
+                summary="env/netbox.env 中的 REDIS_PASSWORD 与 env/redis.env 不一致",
                 evidence=(
                     f"env/redis.env:REDIS_PASSWORD ({secret_fingerprint(rd_pw)}) != "
                     f"env/netbox.env:REDIS_PASSWORD ({secret_fingerprint(nb_rd_pw)})"
                 ),
                 recommendation=(
-                    "Use `sync_env_secret` to sync env/redis.env:REDIS_PASSWORD -> "
-                    "env/netbox.env:REDIS_PASSWORD, then recreate `netbox` and `netbox-worker`."
+                    "使用 `sync_env_secret` 将 env/redis.env:REDIS_PASSWORD 同步到 "
+                    "env/netbox.env:REDIS_PASSWORD，然后重建 `netbox` 和 `netbox-worker`。"
                 ),
             )
         )
@@ -105,14 +105,14 @@ def run_config_audit(project_dir: Path) -> list[AuditFinding]:
                 category="redis-cache-auth",
                 file="env/netbox.env",
                 key="REDIS_CACHE_PASSWORD",
-                summary="REDIS_CACHE_PASSWORD in env/netbox.env does not match env/redis-cache.env",
+                summary="env/netbox.env 中的 REDIS_CACHE_PASSWORD 与 env/redis-cache.env 不一致",
                 evidence=(
                     f"env/redis-cache.env:REDIS_PASSWORD ({secret_fingerprint(rc_pw)}) != "
                     f"env/netbox.env:REDIS_CACHE_PASSWORD ({secret_fingerprint(nb_rc_pw)})"
                 ),
                 recommendation=(
-                    "Use `sync_env_secret` to sync env/redis-cache.env:REDIS_PASSWORD -> "
-                    "env/netbox.env:REDIS_CACHE_PASSWORD, then recreate `netbox`."
+                    "使用 `sync_env_secret` 将 env/redis-cache.env:REDIS_PASSWORD 同步到 "
+                    "env/netbox.env:REDIS_CACHE_PASSWORD，然后重建 `netbox`。"
                 ),
             )
         )
@@ -128,9 +128,9 @@ def run_config_audit(project_dir: Path) -> list[AuditFinding]:
                 category="django-config",
                 file="env/netbox.env",
                 key="EMAIL_USE_SSL",
-                summary="Both EMAIL_USE_SSL and EMAIL_USE_TLS are set to true (mutually exclusive)",
-                evidence="EMAIL_USE_SSL=true and EMAIL_USE_TLS=true in env/netbox.env",
-                recommendation="Set EMAIL_USE_SSL=false and EMAIL_USE_TLS=false (or enable only one).",
+                summary="EMAIL_USE_SSL 与 EMAIL_USE_TLS 同时设为 true（Django 互斥配置，会导致启动崩溃）",
+                evidence="env/netbox.env 中同时设置了 EMAIL_USE_SSL=true 与 EMAIL_USE_TLS=true",
+                recommendation="将 EMAIL_USE_SSL=false 或二者仅保留一个为 true。",
             )
         )
 
@@ -145,9 +145,9 @@ def run_config_audit(project_dir: Path) -> list[AuditFinding]:
                 category="database-config",
                 file="env/netbox.env",
                 key="DB_CONN_MAX_AGE",
-                summary="DB_CONN_MAX_AGE is non-zero while DB_POOL is enabled",
-                evidence=f"DB_POOL=True forces DB_CONN_MAX_AGE=0 (currently set to '{db_conn_max_age}')",
-                recommendation="Set DB_CONN_MAX_AGE=0 in env/netbox.env to match connection pooling semantics.",
+                summary="已开启 DB_POOL 连接池，但 DB_CONN_MAX_AGE 不为 0",
+                evidence=f"DB_POOL=True 会强制覆盖 DB_CONN_MAX_AGE=0（当前误设为 '{db_conn_max_age}'）",
+                recommendation="将 env/netbox.env 中的 DB_CONN_MAX_AGE 设为 0。",
             )
         )
 
@@ -164,9 +164,9 @@ def run_config_audit(project_dir: Path) -> list[AuditFinding]:
                     category="networking",
                     file="docker-compose.override.yml",
                     key="services.netbox.ports",
-                    summary=f"Published port '{spec}' targets container port {parsed[1]}, but Granian listens on {granian_port}",
-                    evidence=f"docker-compose.override.yml maps {spec} while docker/launch-netbox.sh sets GRANIAN_PORT={granian_port}",
-                    recommendation=f"Update services.netbox.ports to ['{parsed[0]}:{granian_port}'] and recreate `netbox`.",
+                    summary=f"端口映射 '{spec}' 指向容器 {parsed[1]} 端口，但 Granian 实际监听在 {granian_port} 端口",
+                    evidence=f"docker-compose.override.yml 映射为 {spec}，而 docker/launch-netbox.sh 设置 GRANIAN_PORT={granian_port}",
+                    recommendation=f"将 services.netbox.ports 更新为 ['{parsed[0]}:{granian_port}'] 并重建 `netbox`。",
                 )
             )
     if not netbox_ports:
@@ -177,9 +177,9 @@ def run_config_audit(project_dir: Path) -> list[AuditFinding]:
                 category="networking",
                 file="docker-compose.override.yml",
                 key="services.netbox.ports",
-                summary="No external port published for netbox service",
-                evidence="services.netbox.ports is empty in compose configuration",
-                recommendation=f"Publish port '8000:{granian_port}' in docker-compose.override.yml.",
+                summary="netbox 服务未向宿主机暴露任何访问端口",
+                evidence="Compose 配置中 services.netbox.ports 为空",
+                recommendation=f"在 docker-compose.override.yml 中暴露端口 '8000:{granian_port}'。",
             )
         )
 
@@ -192,9 +192,9 @@ def run_config_audit(project_dir: Path) -> list[AuditFinding]:
                 category="security-hardening",
                 file="env/netbox.env",
                 key="CORS_ORIGIN_ALLOW_ALL",
-                summary="CORS_ORIGIN_ALLOW_ALL=True permits cross-origin requests from any origin",
-                evidence="CORS_ORIGIN_ALLOW_ALL=True in env/netbox.env",
-                recommendation="Set CORS_ORIGIN_ALLOW_ALL=False in production unless wildcard CORS is intentionally required.",
+                summary="CORS_ORIGIN_ALLOW_ALL=True 允许任意来源跨域请求，存在安全风险",
+                evidence="env/netbox.env 中设置了 CORS_ORIGIN_ALLOW_ALL=True",
+                recommendation="生产环境建议关闭通配符跨域，将 CORS_ORIGIN_ALLOW_ALL 设为 False。",
             )
         )
 
@@ -206,9 +206,9 @@ def run_config_audit(project_dir: Path) -> list[AuditFinding]:
                 category="observability",
                 file="env/netbox.env",
                 key="METRICS_ENABLED",
-                summary="Prometheus metrics endpoint (/metrics) is disabled",
-                evidence="METRICS_ENABLED=false in env/netbox.env",
-                recommendation="Enable METRICS_ENABLED=true so Prometheus/observability scrapers can monitor NetBox.",
+                summary="Prometheus 监控指标端点 (/metrics) 未开启",
+                evidence="env/netbox.env 中设置了 METRICS_ENABLED=false",
+                recommendation="建议设置 METRICS_ENABLED=true 以便监控采集 NetBox 指标。",
             )
         )
 
@@ -221,9 +221,9 @@ def run_config_audit(project_dir: Path) -> list[AuditFinding]:
                 category="reliability",
                 file="docker-compose.override.yml",
                 key="services.netbox.restart",
-                summary="No explicit restart policy configured on netbox service",
-                evidence="services.netbox.restart is unset",
-                recommendation="Configure `restart: unless-stopped` in docker-compose.override.yml.",
+                summary="netbox 服务未配置容器自动重启策略",
+                evidence="services.netbox.restart 未设置",
+                recommendation="在 docker-compose.override.yml 中补充 `restart: unless-stopped`。",
             )
         )
 
@@ -239,9 +239,9 @@ def run_config_audit(project_dir: Path) -> list[AuditFinding]:
                 category="reliability",
                 file="docker-compose.override.yml",
                 key="services.netbox.mem_limit",
-                summary="No container memory limit configured on netbox service",
-                evidence="Neither mem_limit nor deploy.resources.limits.memory is set on netbox",
-                recommendation="Set `mem_limit: 1g` (or appropriate ceiling) in docker-compose.override.yml.",
+                summary="netbox 服务未限制最大内存使用量",
+                evidence="未设置 mem_limit 或 deploy.resources.limits.memory",
+                recommendation="在 docker-compose.override.yml 中设置 `mem_limit: 1g` 防止内存溢出影响宿主机。",
             )
         )
 

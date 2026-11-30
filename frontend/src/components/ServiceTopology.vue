@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import { Activity, Globe, RefreshCw, Terminal, X } from "lucide-vue-next";
 import { api, type HttpProbeResult, type ServiceStatus } from "../api/client";
+import { serviceStateLabel } from "../utils/labels";
 
 const props = defineProps<{
   services: ServiceStatus[];
@@ -38,7 +39,7 @@ async function openLogs(serviceName: string) {
       <div>
         <div class="eyebrow">
           <Activity :size="14" />
-          <span>NETBOX-DOCKER RUNTIME TOPOLOGY</span>
+          <span>NETBOX-DOCKER 容器集群拓扑</span>
         </div>
         <h2>容器集群实时状态</h2>
       </div>
@@ -50,7 +51,7 @@ async function openLogs(serviceName: string) {
         >
           <Globe :size="14" />
           <span class="mono">{{ httpProbe.url }}</span>
-          <strong>{{ httpProbe.ok ? `${httpProbe.status_code} OK` : "UNREACHABLE" }}</strong>
+          <strong>{{ httpProbe.ok ? `${httpProbe.status_code} 正常` : "外部不可达" }}</strong>
         </div>
         <button class="pill-btn" :disabled="loading" @click="emit('refresh')">
           <RefreshCw :size="14" :class="{ spin: loading }" />
@@ -78,7 +79,7 @@ async function openLogs(serviceName: string) {
             />
             <span class="svc-name">{{ svc.name }}</span>
           </div>
-          <span class="state-chip mono">{{ svc.state }} / {{ svc.health }}</span>
+          <span class="state-chip">{{ serviceStateLabel(svc.state, svc.health) }}</span>
         </div>
 
         <div class="svc-image mono">{{ svc.image }}</div>
@@ -89,7 +90,7 @@ async function openLogs(serviceName: string) {
           <div class="tags">
             <span v-for="p in svc.ports" :key="p" class="tag mono">{{ p }}</span>
             <span v-if="svc.depends_on.length" class="tag mono">
-              deps: {{ svc.depends_on.join(",") }}
+              依赖: {{ svc.depends_on.join(", ") }}
             </span>
           </div>
           <button class="log-btn" @click="openLogs(svc.name)">
@@ -105,7 +106,7 @@ async function openLogs(serviceName: string) {
       <div class="glass-card log-modal">
         <div class="log-modal-header">
           <div class="mono">
-            container logs :: <strong>{{ logModalService }}</strong>
+            容器日志 :: <strong>{{ logModalService }}</strong>
           </div>
           <button class="pill-btn" @click="logModalService = null">
             <X :size="14" />
@@ -284,6 +285,8 @@ h2 {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
   border: 1px solid rgba(37, 99, 235, 0.2);
   background: #ffffff;
   color: #1d4ed8;

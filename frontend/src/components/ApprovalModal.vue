@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ShieldAlert, Check, X } from "lucide-vue-next";
 import type { HitlRequest } from "../api/client";
+import { riskLabel, toolLabel } from "../utils/labels";
 
 defineProps<{
   request: HitlRequest | null;
@@ -17,9 +18,9 @@ const emit = defineEmits<{
       <div class="hitl-head">
         <div class="hitl-badge">
           <ShieldAlert :size="18" />
-          <span>人工审批门禁 · HITL Approval Required</span>
+          <span>人工审批门禁 · 等待确认</span>
         </div>
-        <span class="risk-tag mono">{{ request.risk }}</span>
+        <span class="risk-tag">{{ riskLabel(request.risk) }}</span>
       </div>
 
       <p class="hitl-desc">
@@ -27,7 +28,7 @@ const emit = defineEmits<{
       </p>
 
       <div class="tool-box">
-        <div class="tool-title mono">{{ request.tool }}</div>
+        <div class="tool-title">{{ toolLabel(request.tool) }}</div>
         <pre class="mono">{{ JSON.stringify(request.arguments, null, 2) }}</pre>
       </div>
 
