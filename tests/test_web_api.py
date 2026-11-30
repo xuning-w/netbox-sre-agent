@@ -172,6 +172,7 @@ def test_web_run_sse_stream_and_hitl_approval(
     done_payload: dict[str, Any] = {}
 
     with client.stream("GET", f"/api/runs/{session_id}/stream") as stream:
+        assert "no-transform" in stream.headers.get("cache-control", "")
         current_event = ""
         for raw_line in stream.iter_lines():
             if not raw_line:
@@ -244,6 +245,7 @@ def test_simulated_engine_and_demo_mode_guards(
 
     done_payload: dict[str, Any] = {}
     with client.stream("GET", f"/api/runs/{session_id}/stream") as stream:
+        assert "no-transform" in stream.headers.get("cache-control", "")
         current_event = ""
         for raw_line in stream.iter_lines():
             if not raw_line:
@@ -283,3 +285,43 @@ def test_simulated_engine_and_demo_mode_guards(
         },
     )
     assert second_live.status_code == 429
+
+
+def test_cancel_run_unblocks_waiting_hitl_session(
+    netbox_project: Path, tmp_path: Path
+) -> None:
+    app = create_app(
+        workspace_dir=netbox_project,
+        runs_dir=tmp_path / "runs",
+        demo_mode=True,
+        demo_step_delay=0.0,
+    )
+    client = TestClient(app)
+
+    start_resp = client.post(
+        "/api/runs",
+        json={
+            "scenario": "db-auth-drift",
+            "runtime": "sandbox",
+            "engine": "simulated",
+            "auto_approve": False,
+        },
+    )
+    assert start_resp.status_code == 200
+    session_id = start_resp.json()["session_id"]
+
+    events_seen: list[str] = []
+    with client.stream("GET", f"/api/runs/{session_id}/stream") as stream:
+        current_event = ""
+        for raw_line in stream.iter_lines():
+            if not raw_line:
+                continue
+            if raw_line.startswith("event: "):
+                current_event = raw_line[len("event: ") :]
+                events_seen.append(current_event)
+            elif raw_line.startswith("data: ") and current_event == "hitl_request":
+                cancel_resp = client.post(f"/api/runs/{session_id}/cancel")
+                assert cancel_resp.status_code == 200
+
+    assert "hitl_request" in events_seen
+    assert "done" in events_seen

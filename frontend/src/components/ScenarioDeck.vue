@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Cpu, Flame, Play, RotateCcw, Shield, Sparkles } from "lucide-vue-next";
+import { Cpu, Flame, Play, RotateCcw, Shield, Sparkles, Square } from "lucide-vue-next";
 import type { ScenarioInfo } from "../api/client";
 
 defineProps<{
@@ -23,6 +23,7 @@ const emit = defineEmits<{
   inject: [name: string];
   reset: [];
   launch: [];
+  cancel: [];
 }>();
 </script>
 
@@ -157,6 +158,15 @@ const emit = defineEmits<{
       >
         <Play :size="15" />
         <span>{{ running ? "Agent 运行中..." : "启动 AI 闭环排障" }}</span>
+      </button>
+      <button
+        v-if="running"
+        type="button"
+        class="pill-btn pill-btn-danger"
+        @click="emit('cancel')"
+      >
+        <Square :size="13" />
+        <span>停止</span>
       </button>
     </div>
   </section>

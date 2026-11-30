@@ -168,6 +168,7 @@ class WebRunSession:
         self._history: list[SSEMessage] = []
         self._subscribers: list[queue.Queue[SSEMessage | None]] = []
         self._pending_approvals: dict[str, PendingApproval] = {}
+        self._cancelled = False
         self.finished = False
 
     def publish(self, event_type: str, data: dict[str, Any]) -> None:
@@ -201,6 +202,21 @@ class WebRunSession:
         with self._lock:
             if q in self._subscribers:
                 self._subscribers.remove(q)
+            if not self._subscribers and not self.finished:
+                # Browser tab closed or refreshed: release any waiting HITL gate immediately
+                for pending in self._pending_approvals.values():
+                    if not pending.event.is_set():
+                        pending.approved = False
+                        pending.event.set()
+
+    def cancel(self) -> None:
+        """Cancel this session and unblock any waiting HITL approval."""
+        with self._lock:
+            self._cancelled = True
+            for pending in self._pending_approvals.values():
+                if not pending.event.is_set():
+                    pending.approved = False
+                    pending.event.set()
 
     def resolve_approval(self, approval_id: str, approved: bool) -> bool:
         """Resolve a waiting HITL request from the frontend."""
@@ -215,6 +231,9 @@ class WebRunSession:
     def _hitl_callback(
         self, tool_name: str, risk: ToolRisk, args: dict[str, Any]
     ) -> bool:
+        with self._lock:
+            if self._cancelled:
+                return False
         approval_id = uuid4().hex[:10]
         pending = PendingApproval(
             approval_id=approval_id,
@@ -235,8 +254,8 @@ class WebRunSession:
             },
         )
 
-        # Wait up to 300s for operator decision in browser
-        signaled = pending.event.wait(timeout=300.0)
+        # Wait up to 90s for operator decision in browser
+        signaled = pending.event.wait(timeout=90.0)
         approved = bool(pending.approved) if signaled else False
         self.publish(
             "hitl_resolved",

@@ -120,6 +120,16 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   });
   if (!resp.ok) {
     const text = await resp.text();
+    try {
+      const parsed = JSON.parse(text) as { detail?: string };
+      if (parsed.detail) {
+        throw new Error(parsed.detail);
+      }
+    } catch (e) {
+      if (e instanceof Error && e.message && !e.message.startsWith("Unexpected")) {
+        throw e;
+      }
+    }
     throw new Error(text || `HTTP ${resp.status}`);
   }
   return (await resp.json()) as T;
@@ -165,6 +175,10 @@ export const api = {
     requestJson<{ ok: boolean }>(`/api/runs/${sessionId}/approve/${approvalId}`, {
       method: "POST",
       body: JSON.stringify({ approved }),
+    }),
+  cancelRun: (sessionId: string) =>
+    requestJson<{ ok: boolean; session_id: string }>(`/api/runs/${sessionId}/cancel`, {
+      method: "POST",
     }),
   getPostmortem: (runId: string) =>
     requestJson<{ run_id: string; markdown: string }>(

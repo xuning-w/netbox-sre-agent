@@ -188,6 +188,22 @@ async function handleApprovalDecision(approved: boolean) {
   }
 }
 
+async function handleCancel() {
+  if (activeStream) {
+    activeStream.close();
+    activeStream = null;
+  }
+  pendingApproval.value = null;
+  running.value = false;
+  if (currentSessionId.value) {
+    try {
+      await api.cancelRun(currentSessionId.value);
+    } catch {
+      // Ignore if already finished
+    }
+  }
+}
+
 async function openPostmortem(runId: string) {
   postmortemRunId.value = runId;
   postmortemOpen.value = true;
@@ -277,6 +293,7 @@ onMounted(refreshAll);
       @inject="handleInject"
       @reset="handleReset"
       @launch="handleLaunch"
+      @cancel="handleCancel"
     />
 
     <!-- Two-Column Workspace: Live Stream + Audit/Files -->

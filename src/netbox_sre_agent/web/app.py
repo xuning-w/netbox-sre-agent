@@ -281,6 +281,7 @@ def create_app(
         sub_queue = session.subscribe()
 
         async def event_generator():
+            yield ": stream-open\n\n"
             try:
                 while True:
                     try:
@@ -299,11 +300,19 @@ def create_app(
             event_generator(),
             media_type="text/event-stream",
             headers={
-                "Cache-Control": "no-cache",
+                "Cache-Control": "no-cache, no-transform",
                 "Connection": "keep-alive",
                 "X-Accel-Buffering": "no",
             },
         )
+
+    @app.post("/api/runs/{session_id}/cancel")
+    def api_cancel_run(session_id: str) -> dict[str, Any]:
+        session = manager.get_session(session_id)
+        if session is None:
+            raise HTTPException(status_code=404, detail="Run session not found.")
+        session.cancel()
+        return {"ok": True, "session_id": session_id}
 
     @app.post("/api/runs/{session_id}/approve/{approval_id}")
     def api_approve_tool(
