@@ -6,5 +6,12 @@ from netbox_sre_agent.llm.client import (
     OpenAICompatibleClient,
     ToolCallRequest,
 )
+from netbox_sre_agent.llm.demo_llm import DemoSimulatedLLM
 
-__all__ = ["LLMClient", "LLMResponse", "OpenAICompatibleClient", "ToolCallRequest"]
+__all__ = [
+    "DemoSimulatedLLM",
+    "LLMClient",
+    "LLMResponse",
+    "OpenAICompatibleClient",
+    "ToolCallRequest",
+]

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Flame, Play, RotateCcw, Shield, Sparkles } from "lucide-vue-next";
+import { Cpu, Flame, Play, RotateCcw, Shield, Sparkles } from "lucide-vue-next";
 import type { ScenarioInfo } from "../api/client";
 
 defineProps<{
@@ -7,6 +7,9 @@ defineProps<{
   selectedScenario: string | null;
   customGoal: string;
   runtime: string;
+  engine: "live" | "simulated";
+  demoMode: boolean;
+  hasLiveKey: boolean;
   safetyMode: "hitl" | "auto" | "dry-run";
   running: boolean;
 }>();
@@ -15,6 +18,7 @@ const emit = defineEmits<{
   "update:selectedScenario": [value: string | null];
   "update:customGoal": [value: string];
   "update:runtime": [value: string];
+  "update:engine": [value: "live" | "simulated"];
   "update:safetyMode": [value: "hitl" | "auto" | "dry-run"];
   inject: [name: string];
   reset: [];
@@ -68,7 +72,28 @@ const emit = defineEmits<{
     <!-- Controls row -->
     <div class="controls-row">
       <div class="control-group">
-        <label>运行环境</label>
+        <label><Cpu :size="12" /> AI 推理引擎</label>
+        <div class="seg">
+          <button
+            type="button"
+            :disabled="!hasLiveKey"
+            :class="{ on: engine === 'live' }"
+            @click="emit('update:engine', 'live')"
+          >
+            真实大模型 (DeepSeek)
+          </button>
+          <button
+            type="button"
+            :class="{ on: engine === 'simulated' }"
+            @click="emit('update:engine', 'simulated')"
+          >
+            零成本仿真演示
+          </button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>运行环境 <span v-if="demoMode" class="mono">(Demo 锁定沙盒)</span></label>
         <div class="seg">
           <button
             type="button"
@@ -79,6 +104,7 @@ const emit = defineEmits<{
           </button>
           <button
             type="button"
+            :disabled="demoMode"
             :class="{ on: runtime === 'docker' }"
             @click="emit('update:runtime', 'docker')"
           >
@@ -306,6 +332,11 @@ h2 {
   border-radius: 999px;
   cursor: pointer;
   transition: all 0.25s ease;
+}
+
+.seg button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .seg button.on {

@@ -76,6 +76,8 @@ export interface HealthInfo {
   detected_llm: { provider: string; model: string } | null;
   llm_error: string | null;
   frontend_built: boolean;
+  demo_mode: boolean;
+  rate_limit_per_hour: number;
 }
 
 export interface TraceEvent {
@@ -150,6 +152,7 @@ export const api = {
     scenario?: string | null;
     goal?: string;
     runtime: string;
+    engine: "live" | "simulated";
     auto_approve: boolean;
     dry_run: boolean;
     max_steps?: number;

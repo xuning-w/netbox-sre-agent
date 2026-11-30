@@ -1,17 +1,21 @@
-"""Background run session manager with SSE streaming and interactive HITL approval."""
+"""Background run session manager with SSE streaming, rate limiting, and HITL approval."""
 
 from __future__ import annotations
 
+import os
 import queue
 import threading
+import time
+from collections import defaultdict, deque
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from uuid import uuid4
 
 from netbox_sre_agent.agent.orchestrator import SREAgentOrchestrator
 from netbox_sre_agent.config import load_settings, resolve_llm_config
 from netbox_sre_agent.llm.client import LLMClient, OpenAICompatibleClient
+from netbox_sre_agent.llm.demo_llm import DemoSimulatedLLM
 from netbox_sre_agent.models import RemediationProposal, ToolRisk, TraceEvent
 from netbox_sre_agent.runtime import (
     DockerRuntime,
@@ -24,6 +28,22 @@ from netbox_sre_agent.safety.backup import BackupManager
 from netbox_sre_agent.safety.policy import SafetyPolicy
 from netbox_sre_agent.scenarios import inject_scenario
 from netbox_sre_agent.tools import build_default_registry, run_config_audit
+
+EngineMode = Literal["live", "simulated"]
+
+
+def is_demo_mode_enabled() -> bool:
+    """Return True when NETBOX_DEMO_MODE is enabled for public hosted demos."""
+    return os.getenv("NETBOX_DEMO_MODE", "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def get_demo_rate_limit_per_hour() -> int:
+    """Return max live LLM runs allowed per client IP per hour in demo mode."""
+    raw = os.getenv("NETBOX_RATE_LIMIT_PER_HOUR", "15").strip()
+    try:
+        return max(1, int(raw))
+    except ValueError:
+        return 15
 
 
 def build_runtime(runtime_name: str, workspace_dir: Path) -> RuntimeAdapter:
@@ -66,6 +86,27 @@ def collect_stack_state(
     }
 
 
+class SlidingWindowRateLimiter:
+    """Thread-safe sliding window rate limiter keyed by client IP."""
+
+    def __init__(self, window_seconds: float = 3600.0) -> None:
+        self.window_seconds = window_seconds
+        self._lock = threading.Lock()
+        self._hits: dict[str, deque[float]] = defaultdict(deque)
+
+    def check_and_record(self, key: str, limit: int) -> tuple[bool, int]:
+        now = time.monotonic()
+        cutoff = now - self.window_seconds
+        with self._lock:
+            bucket = self._hits[key]
+            while bucket and bucket[0] < cutoff:
+                bucket.popleft()
+            if len(bucket) >= limit:
+                return False, 0
+            bucket.append(now)
+            return True, limit - len(bucket)
+
+
 @dataclass(slots=True)
 class PendingApproval:
     """Represents a blocking HITL approval request awaiting user input via HTTP."""
@@ -100,10 +141,12 @@ class WebRunSession:
         goal: str,
         auto_approve: bool,
         dry_run: bool,
+        engine: EngineMode = "live",
         provider: str | None = None,
         model: str | None = None,
         max_steps: int = 16,
         llm_override: LLMClient | None = None,
+        demo_step_delay: float = 0.45,
     ) -> None:
         self.session_id = session_id
         self.workspace_dir = workspace_dir
@@ -114,10 +157,12 @@ class WebRunSession:
         self.goal = goal
         self.auto_approve = auto_approve
         self.dry_run = dry_run
+        self.engine = engine
         self.provider = provider
         self.model = model
         self.max_steps = max_steps
         self.llm_override = llm_override
+        self.demo_step_delay = demo_step_delay
 
         self._lock = threading.Lock()
         self._history: list[SSEMessage] = []
@@ -228,6 +273,10 @@ class WebRunSession:
                 llm_client = self.llm_override
                 provider_name = self.provider or "mock"
                 model_name = self.model or "mock-sre"
+            elif self.engine == "simulated":
+                llm_client = DemoSimulatedLLM(step_delay=self.demo_step_delay)
+                provider_name = "simulated"
+                model_name = "demo-sre-engine"
             else:
                 llm_cfg = resolve_llm_config(provider=self.provider, model=self.model)
                 llm_client = OpenAICompatibleClient(llm_cfg)
@@ -301,14 +350,27 @@ class WebSessionManager:
         workspace_dir: Path | None = None,
         runs_dir: Path | None = None,
         llm_override: LLMClient | None = None,
+        demo_mode: bool | None = None,
+        rate_limit_per_hour: int | None = None,
+        demo_step_delay: float = 0.45,
     ) -> None:
         settings = load_settings(workspace_dir=workspace_dir, runs_dir=runs_dir)
         self.workspace_dir = settings.workspace_dir
         self.runs_dir = settings.runs_dir
         self.http_probe_url = settings.http_probe_url
         self.llm_override = llm_override
+        self.demo_mode = is_demo_mode_enabled() if demo_mode is None else demo_mode
+        self.rate_limit_per_hour = (
+            get_demo_rate_limit_per_hour() if rate_limit_per_hour is None else rate_limit_per_hour
+        )
+        self.demo_step_delay = demo_step_delay
+        self.rate_limiter = SlidingWindowRateLimiter(window_seconds=3600.0)
         self._sessions: dict[str, WebRunSession] = {}
         self._lock = threading.Lock()
+
+    def has_active_session(self) -> bool:
+        with self._lock:
+            return any(not s.finished for s in self._sessions.values())
 
     def create_session(
         self,
@@ -317,6 +379,7 @@ class WebSessionManager:
         goal: str = "",
         auto_approve: bool = False,
         dry_run: bool = False,
+        engine: EngineMode = "live",
         provider: str | None = None,
         model: str | None = None,
         max_steps: int = 16,
@@ -332,10 +395,12 @@ class WebSessionManager:
             goal=goal,
             auto_approve=auto_approve,
             dry_run=dry_run,
+            engine=engine,
             provider=provider,
             model=model,
-            max_steps=max_steps,
+            max_steps=min(max_steps, 14) if self.demo_mode else max_steps,
             llm_override=self.llm_override,
+            demo_step_delay=self.demo_step_delay,
         )
         with self._lock:
             self._sessions[session_id] = session

@@ -6,9 +6,9 @@ import asyncio
 import json
 import queue
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -21,6 +21,7 @@ from netbox_sre_agent.safety.policy import PathGuard
 from netbox_sre_agent.safety.redactor import redact_env_content
 from netbox_sre_agent.scenarios import SCENARIOS, inject_scenario
 from netbox_sre_agent.web.manager import (
+    EngineMode,
     WebSessionManager,
     build_runtime,
     collect_stack_state,
@@ -33,6 +34,7 @@ class CreateRunRequest(BaseModel):
     runtime: str = "sandbox"
     auto_approve: bool = False
     dry_run: bool = False
+    engine: EngineMode = "live"
     provider: str | None = None
     model: str | None = None
     max_steps: int = Field(default=16, ge=1, le=40)
@@ -43,25 +45,39 @@ class ApprovalRequest(BaseModel):
 
 
 def _resolve_frontend_dist() -> Path:
-    # Check relative to package repo root (src/netbox_sre_agent/web/app.py -> repo/frontend/dist)
     repo_root = Path(__file__).resolve().parents[3]
     candidate = repo_root / "frontend" / "dist"
     if candidate.is_dir():
         return candidate
-    cwd_candidate = Path.cwd() / "frontend" / "dist"
-    return cwd_candidate
+    return Path.cwd() / "frontend" / "dist"
+
+
+def _client_ip(request: Request) -> str:
+    cf_ip = request.headers.get("CF-Connecting-IP", "").strip()
+    if cf_ip:
+        return cf_ip
+    xff = request.headers.get("X-Forwarded-For", "").strip()
+    if xff:
+        return xff.split(",", 1)[0].strip()
+    return request.client.host if request.client else "unknown"
 
 
 def create_app(
     workspace_dir: Path | None = None,
     runs_dir: Path | None = None,
     llm_override: LLMClient | None = None,
+    demo_mode: bool | None = None,
+    rate_limit_per_hour: int | None = None,
+    demo_step_delay: float = 0.45,
 ) -> FastAPI:
     """Build and configure the FastAPI application."""
     manager = WebSessionManager(
         workspace_dir=workspace_dir,
         runs_dir=runs_dir,
         llm_override=llm_override,
+        demo_mode=demo_mode,
+        rate_limit_per_hour=rate_limit_per_hour,
+        demo_step_delay=demo_step_delay,
     )
     app = FastAPI(
         title="NetBox SRE Agent Console",
@@ -76,6 +92,7 @@ def create_app(
             "http://127.0.0.1:5173",
             "http://localhost:8088",
             "http://127.0.0.1:8088",
+            "https://sre.wxncloud.com",
         ],
         allow_credentials=True,
         allow_methods=["*"],
@@ -83,6 +100,16 @@ def create_app(
     )
 
     frontend_dist = _resolve_frontend_dist()
+
+    def _guard_runtime(runtime: str) -> Literal["sandbox", "docker"]:
+        if runtime not in ("sandbox", "docker"):
+            raise HTTPException(status_code=400, detail=f"Unsupported runtime '{runtime}'.")
+        if manager.demo_mode and runtime != "sandbox":
+            raise HTTPException(
+                status_code=403,
+                detail="Online demo locks runtime to 'sandbox' for host safety.",
+            )
+        return runtime  # type: ignore[return-value]
 
     @app.get("/api/health")
     def api_health() -> dict[str, Any]:
@@ -104,14 +131,17 @@ def create_app(
             "detected_llm": detected,
             "llm_error": llm_error,
             "frontend_built": (frontend_dist / "index.html").is_file(),
+            "demo_mode": manager.demo_mode,
+            "rate_limit_per_hour": manager.rate_limit_per_hour,
         }
 
     @app.get("/api/state")
     def api_state(runtime: str = Query(default="sandbox")) -> dict[str, Any]:
+        rt_name = _guard_runtime(runtime)
         try:
             return collect_stack_state(
                 manager.workspace_dir,
-                runtime_name=runtime,
+                runtime_name=rt_name,
                 http_url=manager.http_probe_url,
             )
         except ValueError as exc:
@@ -125,9 +155,10 @@ def create_app(
         runtime: str = Query(default="sandbox"),
         tail: int = Query(default=80, ge=1, le=300),
     ) -> dict[str, Any]:
+        rt_name = _guard_runtime(runtime)
         try:
             ws = ensure_netbox_workspace(manager.workspace_dir)
-            rt = build_runtime(runtime, ws)
+            rt = build_runtime(rt_name, ws)
             return {"service": service, "logs": rt.get_logs(service, tail=tail)}
         except ValueError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
@@ -172,11 +203,12 @@ def create_app(
     def api_inject_scenario(
         name: str, runtime: str = Query(default="sandbox")
     ) -> dict[str, Any]:
+        rt_name = _guard_runtime(runtime)
         try:
             ws = ensure_netbox_workspace(manager.workspace_dir)
-            rt = build_runtime(runtime, ws)
+            rt = build_runtime(rt_name, ws)
             spec = inject_scenario(ws, name, runtime=rt)
-            state = collect_stack_state(ws, runtime, manager.http_probe_url)
+            state = collect_stack_state(ws, rt_name, manager.http_probe_url)
             return {
                 "injected": spec.name,
                 "title": spec.title,
@@ -187,15 +219,17 @@ def create_app(
 
     @app.post("/api/workspace/reset")
     def api_reset_workspace(runtime: str = Query(default="sandbox")) -> dict[str, Any]:
+        rt_name = _guard_runtime(runtime)
         ws = reset_netbox_workspace(manager.workspace_dir)
-        build_runtime(runtime, ws).sync_state()
+        build_runtime(rt_name, ws).sync_state()
         return {
             "reset": True,
-            "state": collect_stack_state(ws, runtime, manager.http_probe_url),
+            "state": collect_stack_state(ws, rt_name, manager.http_probe_url),
         }
 
     @app.post("/api/runs")
-    def api_start_run(body: CreateRunRequest) -> dict[str, Any]:
+    def api_start_run(body: CreateRunRequest, request: Request) -> dict[str, Any]:
+        rt_name = _guard_runtime(body.runtime)
         if not body.scenario and not body.goal.strip():
             raise HTTPException(
                 status_code=400,
@@ -206,12 +240,32 @@ def create_app(
                 status_code=404,
                 detail=f"Unknown scenario '{body.scenario}'.",
             )
+
+        if manager.demo_mode:
+            if manager.has_active_session():
+                raise HTTPException(
+                    status_code=429,
+                    detail="Another demo session is currently running. Please wait a few seconds and retry.",
+                )
+            ip = _client_ip(request)
+            limit = manager.rate_limit_per_hour if body.engine == "live" else 60
+            allowed, _ = manager.rate_limiter.check_and_record(f"{ip}:{body.engine}", limit)
+            if not allowed:
+                raise HTTPException(
+                    status_code=429,
+                    detail=(
+                        f"Rate limit exceeded ({limit} runs/hour for '{body.engine}' engine). "
+                        "Switch to the zero-cost 'simulated' engine or retry later."
+                    ),
+                )
+
         session = manager.create_session(
-            runtime=body.runtime,
+            runtime=rt_name,
             scenario=body.scenario,
             goal=body.goal,
             auto_approve=body.auto_approve,
             dry_run=body.dry_run,
+            engine=body.engine,
             provider=body.provider,
             model=body.model,
             max_steps=body.max_steps,
@@ -312,7 +366,6 @@ def create_app(
             "markdown": pm_path.read_text(encoding="utf-8"),
         }
 
-    # Serve Vue 3 production build if present
     assets_dir = frontend_dist / "assets"
     if assets_dir.is_dir():
         app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")

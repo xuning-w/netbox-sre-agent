@@ -26,6 +26,7 @@ const scenarios = ref<ScenarioInfo[]>([]);
 const selectedScenario = ref<string | null>("db-auth-drift");
 const customGoal = ref("");
 const runtime = ref("sandbox");
+const engine = ref<"live" | "simulated">("live");
 const safetyMode = ref<"hitl" | "auto" | "dry-run">("hitl");
 
 const loadingState = ref(false);
@@ -55,6 +56,9 @@ async function refreshAll() {
       api.getScenarios(),
     ]);
     health.value = h;
+    if (!h.detected_llm) {
+      engine.value = "simulated";
+    }
     stack.value = s;
     scenarios.value = sc;
     refreshTick.value++;
@@ -114,6 +118,7 @@ async function handleLaunch() {
       scenario: selectedScenario.value,
       goal: customGoal.value,
       runtime: runtime.value,
+      engine: engine.value,
       auto_approve: safetyMode.value === "auto",
       dry_run: safetyMode.value === "dry-run",
     });
@@ -211,6 +216,7 @@ onMounted(refreshAll);
         <div class="brand-pill animate-float">
           <Sparkles :size="13" />
           <span>Autonomous Tool-Calling SRE Agent</span>
+          <span v-if="health?.demo_mode" class="demo-tag mono">ONLINE DEMO</span>
         </div>
         <h1 class="gradient-text">NetBox Docker SRE Console</h1>
         <p class="subtitle">
@@ -222,7 +228,13 @@ onMounted(refreshAll);
         <div class="info-pill glass-card">
           <span class="label">LLM Engine</span>
           <strong class="mono">
-            {{ health?.detected_llm ? `${health.detected_llm.provider} / ${health.detected_llm.model}` : "未配置 Key" }}
+            {{
+              engine === "simulated"
+                ? "simulated / demo-sre-engine"
+                : health?.detected_llm
+                  ? `${health.detected_llm.provider} / ${health.detected_llm.model}`
+                  : "未配置 Key"
+            }}
           </strong>
         </div>
         <div class="info-pill glass-card">
@@ -252,11 +264,15 @@ onMounted(refreshAll);
       :selected-scenario="selectedScenario"
       :custom-goal="customGoal"
       :runtime="runtime"
+      :engine="engine"
+      :demo-mode="Boolean(health?.demo_mode)"
+      :has-live-key="Boolean(health?.detected_llm)"
       :safety-mode="safetyMode"
       :running="running"
       @update:selected-scenario="selectedScenario = $event"
       @update:custom-goal="customGoal = $event"
       @update:runtime="runtime = $event; refreshAll()"
+      @update:engine="engine = $event"
       @update:safety-mode="safetyMode = $event"
       @inject="handleInject"
       @reset="handleReset"
@@ -323,6 +339,14 @@ onMounted(refreshAll);
   border: 1px solid rgba(96, 165, 250, 0.35);
   color: #bfdbfe;
   margin-bottom: 12px;
+}
+
+.demo-tag {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.2);
+  color: #6ee7b7;
 }
 
 h1 {

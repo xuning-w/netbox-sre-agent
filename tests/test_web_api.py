@@ -198,3 +198,88 @@ def test_web_run_sse_stream_and_hitl_approval(
     pm_resp = client.get(f"/api/runs/{done_payload['run_id']}/postmortem")
     assert pm_resp.status_code == 200
     assert "RESOLVED" in pm_resp.json()["markdown"]
+
+
+def test_simulated_engine_and_demo_mode_guards(
+    netbox_project: Path, tmp_path: Path, monkeypatch: Any
+) -> None:
+    monkeypatch.setattr(
+        "netbox_sre_agent.web.manager.resolve_llm_config",
+        lambda **_: type("Cfg", (), {"provider": "mock", "model": "mock-live"})(),
+    )
+    monkeypatch.setattr(
+        "netbox_sre_agent.web.manager.OpenAICompatibleClient",
+        lambda *_: ScriptedWebMockLLM([LLMResponse(content="Dry run done", tool_calls=[])]),
+    )
+    app = create_app(
+        workspace_dir=netbox_project,
+        runs_dir=tmp_path / "runs",
+        demo_mode=True,
+        rate_limit_per_hour=1,
+        demo_step_delay=0.0,
+    )
+    client = TestClient(app)
+
+    health = client.get("/api/health").json()
+    assert health["demo_mode"] is True
+    assert health["rate_limit_per_hour"] == 1
+
+    # Demo mode locks runtime to sandbox
+    blocked_docker = client.get("/api/state", params={"runtime": "docker"})
+    assert blocked_docker.status_code == 403
+
+    # Simulated engine completes multi-fault scenario end-to-end without API key
+    start_resp = client.post(
+        "/api/runs",
+        json={
+            "scenario": "redis-email-misconfig",
+            "runtime": "sandbox",
+            "engine": "simulated",
+            "auto_approve": True,
+            "dry_run": False,
+        },
+    )
+    assert start_resp.status_code == 200
+    session_id = start_resp.json()["session_id"]
+
+    done_payload: dict[str, Any] = {}
+    with client.stream("GET", f"/api/runs/{session_id}/stream") as stream:
+        current_event = ""
+        for raw_line in stream.iter_lines():
+            if not raw_line:
+                continue
+            if raw_line.startswith("event: "):
+                current_event = raw_line[len("event: ") :]
+            elif raw_line.startswith("data: ") and current_event == "done":
+                done_payload = json.loads(raw_line[len("data: ") :])
+
+    assert done_payload["success"] is True
+    assert done_payload["provider"] == "simulated"
+    assert done_payload["final_phase"] == "COMPLETED"
+
+    # Rate limit enforced for live engine (limit=1)
+    first_live = client.post(
+        "/api/runs",
+        json={
+            "scenario": "db-auth-drift",
+            "runtime": "sandbox",
+            "engine": "live",
+            "auto_approve": True,
+        },
+    )
+    assert first_live.status_code == 200
+    # Wait for first live stream to finish before testing rate limit
+    with client.stream("GET", f"/api/runs/{first_live.json()['session_id']}/stream") as s:
+        for _ in s.iter_lines():
+            pass
+
+    second_live = client.post(
+        "/api/runs",
+        json={
+            "scenario": "db-auth-drift",
+            "runtime": "sandbox",
+            "engine": "live",
+            "auto_approve": True,
+        },
+    )
+    assert second_live.status_code == 429
