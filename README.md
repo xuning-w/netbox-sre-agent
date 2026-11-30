@@ -3,9 +3,13 @@
 > **一个给 [`netbox-community/netbox-docker`](https://github.com/netbox-community/netbox-docker) 当“AI 运维值班员”的 Tool-Calling Agent（含 FastAPI + Vue 3 实时交互控制台）。**  
 > 它不是只会聊天的机器人，而是能自己**看容器 → 翻日志 → 查配置 → 写修复方案 → 改文件 → 重启服务 → 复测网页 → 写复盘报告**的实战型运维助手。
 
+[![Online Demo](https://img.shields.io/badge/Online%20Demo-sre.wxncloud.com-10b981?logo=google-chrome&logoColor=white)](https://sre.wxncloud.com)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
 [![FastAPI + Vue 3](https://img.shields.io/badge/UI-FastAPI%20%2B%20Vue%203-indigo.svg)](#6-web-%E6%8E%A7%E5%88%B6%E5%8F%B0fastApi--vue-3)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+> **在线体验地址**：**https://sre.wxncloud.com**  
+> 支持直接切换 **「真实大模型 (DeepSeek)」**（每小时按 IP 限流 15 次）与 **「零成本仿真演示」** 两种引擎，并锁定在安全的 `Sandbox` 沙盒模式运行，随时可点击故障注入、人工审批放行或一键恢复基线。
 
 ---
 
