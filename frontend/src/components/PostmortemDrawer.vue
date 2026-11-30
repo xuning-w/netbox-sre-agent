@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { X, FileText } from "lucide-vue-next";
+import MarkdownView from "./MarkdownView.vue";
 
 defineProps<{
   open: boolean;
@@ -26,7 +27,10 @@ const emit = defineEmits<{
           <span>关闭</span>
         </button>
       </div>
-      <pre class="pm-body mono">{{ loading ? "正在加载复盘报告..." : markdown }}</pre>
+      <div class="pm-body">
+        <div v-if="loading" class="pm-loading">正在加载复盘报告...</div>
+        <MarkdownView v-else :source="markdown" />
+      </div>
     </div>
   </div>
 </template>
@@ -67,16 +71,16 @@ const emit = defineEmits<{
 }
 
 .pm-body {
-  margin: 0;
-  padding: 16px;
+  padding: 18px 20px;
   border-radius: 14px;
-  background: #f1f5fb;
+  background: #f8fbff;
   border: 1px solid rgba(37, 99, 235, 0.14);
   max-height: 70vh;
   overflow: auto;
-  font-size: 12px;
-  line-height: 1.6;
-  color: #0f172a;
-  white-space: pre-wrap;
+}
+
+.pm-loading {
+  font-size: 13px;
+  color: var(--text-secondary);
 }
 </style>

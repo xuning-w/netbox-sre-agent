@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { Cpu, FileText, Wrench } from "lucide-vue-next";
 import type { RunResultPayload, TraceEvent } from "../api/client";
 import { phaseLabel, riskLabel, toolLabel } from "../utils/labels";
+import MarkdownView from "./MarkdownView.vue";
 
 const props = defineProps<{
   events: TraceEvent[];
@@ -96,7 +97,7 @@ function prettyPayload(raw: unknown): string {
           {{ result.success ? "已恢复 · 全栈健康" : phaseLabel(result.final_phase) }}
         </span>
       </div>
-      <pre class="summary-text">{{ result.final_summary }}</pre>
+      <MarkdownView :source="result.final_summary" />
     </div>
   </section>
 </template>
